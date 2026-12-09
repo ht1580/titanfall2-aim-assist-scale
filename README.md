@@ -2,6 +2,8 @@
 
 **候选包 / NOT_TESTED · Candidate build / NOT_TESTED**
 
+👉 用法与注意事项 / Usage & notes: [docs/USAGE.md](docs/USAGE.md)
+
 ## 中文
 
 AimAssistScale 给 PC 版泰坦陨落 2 的枪械手柄辅助增加 0–100% 滑条，默认 50%。它调整开镜拉枪、持续减速和独立旋转跟踪。100% 执行原版计算，0% 清除三个已识别的枪械辅助输出。近战辅助保持原样。
@@ -24,6 +26,7 @@ The plugin logs build and hook checks to AimAssistScale.log beside its DLL. Clos
 
 ## 文档 / Docs
 
+- **[docs/USAGE.md](docs/USAGE.md)：用法与注意事项（安装、调节、日志、卸载）/ usage & notes.**
 - [docs/AIM_ASSIST_VARIABLES.md](docs/AIM_ASSIST_VARIABLES.md)：辅瞄变量手册（Claude × Codex 静态分析合并稿，NOT_TESTED）/ aim-assist variable reference from static analysis.
 - 早期调研 / earlier notes: https://github.com/ht1580/titanfall2-aim-assist-notes
 - 设计与制作：Codex 主导，Claude 审核 / built by Codex, reviewed by Claude.
