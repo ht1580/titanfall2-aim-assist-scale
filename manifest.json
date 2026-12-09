@@ -1,0 +1,7 @@
+{
+    "name": "AimAssistScale",
+    "version_number": "0.1.0",
+    "website_url": "",
+    "description": "Live 0–100% scaling for stock gun controller aim assist. NSCN 1.18 candidate.",
+    "dependencies": []
+}

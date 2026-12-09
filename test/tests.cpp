@@ -1,0 +1,72 @@
+#include "hooks.hpp"
+
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <limits>
+#include <initializer_list>
+
+extern "C" float TestAds(float inner, float outer);
+extern "C" float TestFriction(float gain);
+extern "C" void TestRotation(float* axes, const float* added);
+
+void Check(bool value, const char* name)
+{
+    if (!value)
+    {
+        std::fprintf(stderr, "FAIL: %s\n", name);
+        std::exit(1);
+    }
+}
+
+bool Near(float a, float b) { return std::abs(a - b) < 0.000002f; }
+
+int main()
+{
+    Check(StrengthFromPercentage(-20) == 0, "clamp low");
+    Check(StrengthFromPercentage(120) == 1, "clamp high");
+    Check(StrengthFromPercentage(50) == .5f, "default");
+    Check(StrengthFromPercentage(std::numeric_limits<float>::quiet_NaN()) == 1, "NaN fallback");
+
+    for (const float scale : {0.0f, .25f, .5f, .8f, 1.0f})
+    {
+        g_strength.store(scale);
+        for (const float outer : {12.28f, 24.56f, 44.0f})
+        {
+            constexpr float inner = 11.0f;
+            const float delta = TestAds(inner, outer);
+            if (scale == 0)
+                Check(delta == -999.0f, "zero skips ADS output path");
+            else
+            {
+                Check(Near(delta, scale * (inner - outer)), "actual ADS stub scales radial difference");
+                float ratio = 1, previous = outer;
+                for (const float w : {.1f, .3f, .6f, 1.0f})
+                {
+                    const float next = outer + delta * w;
+                    ratio *= next / previous;
+                    previous = next;
+                }
+                Check(Near(1 - ratio, scale * (1 - inner / outer)), "telescoping ADS ratio");
+            }
+        }
+        const float gain = TestFriction(.65f);
+        Check(Near(gain, 1 - scale * (1 - .65f)), "friction scalar");
+        float axes[] = {3.0f, -2.0f};
+        const float added[] = {-.25f, .125f};
+        TestRotation(axes, added);
+        Check(Near(axes[0], 3.0f + scale * -.25f), "pitch rotation");
+        Check(Near(axes[1], -2.0f + scale * .125f), "yaw rotation");
+    }
+    g_strength.store(1);
+    const float gain = std::bit_cast<float>(0x80000000u);
+    Check(std::bit_cast<unsigned>(TestFriction(gain)) == 0x80000000u, "100 percent preserves negative zero");
+    g_strength.store(0);
+    float axes[] = {gain, gain};
+    const float added[] = {1, 2};
+    TestRotation(axes, added);
+    Check(std::bit_cast<unsigned>(axes[0]) == 0x80000000u, "0 percent skips pitch addition");
+    Check(std::bit_cast<unsigned>(axes[1]) == 0x80000000u, "0 percent skips yaw addition");
+    std::puts("PASS: scalar normalization, all three actual stubs, ADS model, endpoint bit patterns");
+}

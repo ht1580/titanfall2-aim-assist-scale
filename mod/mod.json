@@ -1,0 +1,24 @@
+{
+    "Name": "AimAssistScale",
+    "Description": "Adjust stock gun controller aim assist from 0% to 100%.",
+    "Version": "0.1.0",
+    "LoadPriority": 10,
+    "RequiredOnClient": false,
+    "ConVars": [
+        {
+            "Name": "aimassist_strength_pct",
+            "DefaultValue": "50",
+            "Flags": 16777216,
+            "HelpString": "AimAssistScale gun controller assist percentage. 0-100, default 50."
+        }
+    ],
+    "Scripts": [
+        {
+            "Path": "ui/aimassist_scale_settings.nut",
+            "RunOn": "UI",
+            "UICallback": {
+                "After": "AimAssistScale_RegisterSlider"
+            }
+        }
+    ]
+}
