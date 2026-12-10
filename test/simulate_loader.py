@@ -63,7 +63,7 @@ def simulate_case(fixture, binary, case):
         frame(obj)
     events = log.read_text(encoding="ascii")
     assert events.count("SHA-256 check failed; no detours installed") == 1
-    assert "installed all three" not in events and unload(obj)
+    assert "installed all four" not in events and unload(obj)
 
 
 def check_simulations(binary):

@@ -11,6 +11,8 @@ extern "C" float TestAds(float inner, float outer);
 extern "C" float TestFriction(float gain);
 extern "C" void TestRotation(float* axes, const float* added);
 
+extern "C" unsigned TestAccelerationGate(unsigned targetBlocksAcceleration);
+
 void Check(bool value, const char* name)
 {
     if (!value)
@@ -32,6 +34,9 @@ int main()
     for (const float scale : {0.0f, .25f, .5f, .8f, 1.0f})
     {
         g_strength.store(scale);
+        Check(TestAccelerationGate(1) == (scale != 0.0f ? 1u : 0u),
+              "zero clears the target-dependent turn acceleration gate");
+        Check(TestAccelerationGate(0) == 0, "no target preserves turn acceleration");
         for (const float outer : {12.28f, 24.56f, 44.0f})
         {
             constexpr float inner = 11.0f;
@@ -68,5 +73,5 @@ int main()
     TestRotation(axes, added);
     Check(std::bit_cast<unsigned>(axes[0]) == 0x80000000u, "0 percent skips pitch addition");
     Check(std::bit_cast<unsigned>(axes[1]) == 0x80000000u, "0 percent skips yaw addition");
-    std::puts("PASS: scalar normalization, all three actual stubs, ADS model, endpoint bit patterns");
+    std::puts("PASS: scalar normalization, all four actual stubs, ADS model, endpoint bit patterns");
 }

@@ -18,7 +18,7 @@
 
 namespace
 {
-constexpr char kVersion[] = "0.2.0";
+constexpr char kVersion[] = "0.2.1";
 constexpr char kCvar[] = "aimassist_strength_pct";
 constexpr std::array<unsigned char, 32> kClientSha256{
     0x00, 0x2b, 0x36, 0x48, 0x7f, 0xec, 0x7c, 0x98, 0x88, 0x29, 0x29, 0xfb, 0xcc, 0xdb, 0x50, 0x6d,
@@ -44,11 +44,13 @@ struct Site
     std::uintptr_t* continuation;
 };
 
-const std::array<Site, 3> kSites{{
+const std::array<Site, 4> kSites{{
     {0x9B530, 1, 8, {0xcc, 0x41, 0x0f, 0x28, 0xf3, 0x48, 0x8d, 0x55, 0x80, 0x48, 0x8d, 0x4c, 0x24, 0x30, 0x41, 0x0f},
      AdsHook, &g_adsContinue},
     {0x999C0, 4, 8, {0x44, 0x0f, 0x59, 0xc8, 0x41, 0x0f, 0x28, 0xc5, 0x41, 0x0f, 0x28, 0xcb, 0xf3, 0x41, 0x0f, 0x59},
      FrictionHook, &g_frictionContinue},
+    {0x99A80, 4, 11, {0x89, 0x44, 0x24, 0x40, 0x44, 0x0f, 0xb6, 0xce, 0xf3, 0x44, 0x0f, 0x11, 0x54, 0x24, 0x38, 0xf3},
+     AccelerationGateHook, &g_accelerationGateContinue},
     {0x99BC0, 6, 9, {0x10, 0x8d, 0xcc, 0x00, 0x00, 0x00, 0xf3, 0x0f, 0x58, 0x06, 0xf3, 0x0f, 0x58, 0x4e, 0x04, 0xf3},
      RotationHook, &g_rotationContinue},
 }};
@@ -433,7 +435,7 @@ bool Install(HMODULE client)
                        : "rollback could not be confirmed; relay retained and scale locked at 100%");
         return false;
     }
-    Log("validated client SHA-256 and installed all three gun aim-assist detours");
+    Log("validated client SHA-256 and installed all four gun aim-assist detours");
     return true;
 }
 
@@ -525,7 +527,15 @@ public:
             installed = Install(client);
         }
         if (installed)
-            g_strength.store(scale, std::memory_order_relaxed);
+        {
+            const float previous = g_strength.load(std::memory_order_relaxed);
+            if (scale != previous)
+            {
+                g_strength.store(scale, std::memory_order_relaxed);
+                if (scale == 0.0f)
+                    Log("applied 0% gun aim-assist strength");
+            }
+        }
     }
 };
 

@@ -10,7 +10,7 @@
 
 北服 Mod Settings 随 Northstar.Client 提供。官服如果当前菜单没有该入口，使用控制台。也可按 [VanillaPlus 指南](VanillaPlus.md) 使用单独的官服 profile。 通过 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** 设置，或在控制台输入 <code>aimassist_strength_pct 50</code>。只输入变量名可查询。范围 0–100，默认 50，运行时可调。
 
-以低于 100% 的值检查 DLL 同目录的 <code>AimAssistScale.log</code>。应先见 <code>initialized</code>，再见 <code>validated client SHA-256 and installed all three gun aim-assist detours</code>。若看到 <code>SHA-256 check failed</code>、<code>live instruction bytes did not match</code> 或 <code>VEngineCvar007 unavailable</code>，插件保持原版强度。首次选择低于 100% 会做一次磁盘校验。切回 100% 恢复原版计算，当前进程内的跳转保留到退出。卸载时关闭游戏并移走 AimAssistScale 的 DLL 和 mod 目录。
+以低于 100% 的值检查 DLL 同目录的 <code>AimAssistScale.log</code>。应先见 <code>initialized</code>，再见 <code>validated client SHA-256 and installed all four gun aim-assist detours</code>。若看到 <code>SHA-256 check failed</code>、<code>live instruction bytes did not match</code> 或 <code>VEngineCvar007 unavailable</code>，插件保持原版强度。首次选择低于 100% 会做一次磁盘校验。切回 100% 恢复原版计算，当前进程内的跳转保留到退出。卸载时关闭游戏并移走 AimAssistScale 的 DLL 和 mod 目录。
 
 ## English
 
@@ -20,6 +20,6 @@
 
 Northstar.Client supplies Mod Settings on community servers. Use the console if the menu is unavailable in vanilla mode. The [VanillaPlus guide](VanillaPlus.md) covers a separate official-server profile. Set **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)**, or enter <code>aimassist_strength_pct 50</code> in the console. Query with the variable name alone. The live setting ranges from 0 to 100 and defaults to 50.
 
-With a value below 100%, check <code>AimAssistScale.log</code> beside the DLL. Look for <code>initialized</code> followed by <code>validated client SHA-256 and installed all three gun aim-assist detours</code>. If you see <code>SHA-256 check failed</code>, <code>live instruction bytes did not match</code> or <code>VEngineCvar007 unavailable</code>, stock strength is retained. The first setting below 100% triggers a one-time disk check. Returning to 100% restores stock calculations, and installed jumps remain until exit. To uninstall, close the game and remove the AimAssistScale DLL and mod directory.
+With a value below 100%, check <code>AimAssistScale.log</code> beside the DLL. Look for <code>initialized</code> followed by <code>validated client SHA-256 and installed all four gun aim-assist detours</code>. If you see <code>SHA-256 check failed</code>, <code>live instruction bytes did not match</code> or <code>VEngineCvar007 unavailable</code>, stock strength is retained. The first setting below 100% triggers a one-time disk check. Returning to 100% restores stock calculations, and installed jumps remain until exit. To uninstall, close the game and remove the AimAssistScale DLL and mod directory.
 
 [使用与排错 / Usage and troubleshooting](../USAGE.md) · [加载器总览 / Loader overview](../LOADERS.md)

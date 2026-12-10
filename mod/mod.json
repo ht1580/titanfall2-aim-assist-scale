@@ -1,7 +1,7 @@
 {
     "Name": "AimAssistScale",
     "Description": "Adjust stock gun controller aim assist from 0% to 100%.",
-    "Version": "0.2.0",
+    "Version": "0.2.1",
     "LoadPriority": 10,
     "RequiredOnClient": false,
     "ConVars": [

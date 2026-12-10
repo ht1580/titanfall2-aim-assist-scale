@@ -11,5 +11,7 @@ extern std::atomic<float> g_strength;
 extern std::uintptr_t g_adsContinue, g_adsSkip, g_frictionContinue, g_rotationContinue;
 void AdsHook();
 void FrictionHook();
+extern std::uintptr_t g_accelerationGateContinue;
 void RotationHook();
+void AccelerationGateHook();
 }

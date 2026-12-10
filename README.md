@@ -1,4 +1,4 @@
-# AimAssistScale 0.2.0
+# AimAssistScale 0.2.1
 
 **候选包 / NOT_TESTED · Candidate build, verified offline**
 
@@ -6,7 +6,7 @@ AimAssistScale 为 PC 版《泰坦陨落 2》增加枪械手柄辅瞄强度滑�
 
 同一个 x64 DLL 适用于具有 v3 插件接口的 **NSEN v1.31.16、VanillaPlus 2.5.1（由 NSEN 加载）、Ion v1.31.15 Patch 1 和 NSCN v1.18.0**。先按 [加载器总览](docs/LOADERS.md) 选择对应说明，再看 [使用与排错](docs/USAGE.md)。
 
-在 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** 或控制台设置，例如 <code>aimassist_strength_pct 50</code>。启动时首次使用低于 100% 的设定会核对游戏 DLL 和三处指令。确认结果请看插件旁的 <code>AimAssistScale.log</code>。
+在 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** 或控制台设置，例如 <code>aimassist_strength_pct 50</code>。启动时首次使用低于 100% 的设定会核对游戏 DLL 和四处指令。确认结果请看插件旁的 <code>AimAssistScale.log</code>。
 
 ## English
 
@@ -14,7 +14,7 @@ AimAssistScale adds a 0–100% gun-controller aim-assist slider to Titanfall 2 o
 
 One x64 DLL targets the v3 plugin interfaces on **NSEN v1.31.16, VanillaPlus 2.5.1 (hosted by NSEN), Ion v1.31.15 Patch 1 and NSCN v1.18.0**. Pick a configuration in the [loader overview](docs/LOADERS.md), then see the [usage and troubleshooting guide](docs/USAGE.md).
 
-Set **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or enter a console command such as <code>aimassist_strength_pct 50</code>. The first setting below 100% checks the game DLL and three instruction ranges. See <code>AimAssistScale.log</code> beside the installed DLL.
+Set **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or enter a console command such as <code>aimassist_strength_pct 50</code>. The first setting below 100% checks the game DLL and four instruction ranges. See <code>AimAssistScale.log</code> beside the installed DLL.
 
 ## 构建与测试 / Build and test
 

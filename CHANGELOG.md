@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- At 0%, prevent aim-assist target detection from suppressing full-stick turn acceleration. Positive settings retain the stock acceleration gate.
+- Log when the native plugin applies 0%. A visible slider only confirms that the companion mod loaded.
+- Offline candidate. In-game behavior remains to be verified.
+
 ## 0.2.0
 
 - Target the shared v3 ABI of NSEN v1.31.16, VanillaPlus 2.5.1 on NSEN, Ion v1.31.15 Patch 1 and NSCN v1.18.0 with one x64 DLL.

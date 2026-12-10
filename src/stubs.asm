@@ -2,7 +2,8 @@ option casemap:none
 extern g_strength:dword
 extern g_adsContinue:qword, g_adsSkip:qword
 extern g_frictionContinue:qword, g_rotationContinue:qword
-public AdsHook, FrictionHook, RotationHook
+extern g_accelerationGateContinue:qword
+public AdsHook, FrictionHook, RotationHook, AccelerationGateHook
 
 .const
 One REAL4 1.0
@@ -82,4 +83,18 @@ RotationDisabled:
     movss xmm1, dword ptr [rsi+4]
     jmp qword ptr [g_rotationContinue]
 RotationHook endp
+AccelerationGateHook proc
+    ; A target can suppress full-stick turn acceleration even with neutral friction.
+    pushfq
+    cmp dword ptr [g_strength], 0
+    je AccelerationGateDisabled
+    movzx r9d, sil
+    jmp AccelerationGateContinue
+AccelerationGateDisabled:
+    mov r9d, 0
+AccelerationGateContinue:
+    popfq
+    movss dword ptr [rsp+38h], xmm10
+    jmp qword ptr [g_accelerationGateContinue]
+AccelerationGateHook endp
 end

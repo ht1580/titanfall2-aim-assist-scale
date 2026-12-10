@@ -2,7 +2,8 @@ option casemap:none
 extern AdsHook:proc, FrictionHook:proc, RotationHook:proc
 extern g_adsContinue:qword, g_adsSkip:qword
 extern g_frictionContinue:qword, g_rotationContinue:qword
-public TestAds, TestFriction, TestRotation
+extern AccelerationGateHook:proc, g_accelerationGateContinue:qword
+public TestAds, TestFriction, TestRotation, TestAccelerationGate
 
 .const
 Skipped REAL4 -999.0
@@ -68,4 +69,21 @@ RotationTestContinue:
     pop rsi
     ret
 TestRotation endp
+TestAccelerationGate proc
+    push rbp
+    push rsi
+    sub rsp, 48h
+    lea rbp, [rsp+38h]
+    mov byte ptr [rbp-10h], 0
+    mov sil, cl
+    lea rax, AccelerationGateTestContinue
+    mov g_accelerationGateContinue, rax
+    jmp AccelerationGateHook
+AccelerationGateTestContinue:
+    mov eax, r9d
+    add rsp, 48h
+    pop rsi
+    pop rbp
+    ret
+TestAccelerationGate endp
 end

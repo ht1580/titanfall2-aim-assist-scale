@@ -11,11 +11,12 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 GAME_SHA = "002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc"
 SITES = (
     (0x9B530, 1, 8, 0x9B539),
     (0x999C0, 4, 8, 0x999CC),
+    (0x99A80, 4, 11, 0x99A8F),
     (0x99BC0, 6, 9, 0x99BCF),
 )
 
@@ -82,7 +83,7 @@ def check_plugin(binary):
 def check_package(archive_path, binary):
     expected = {
         "README.md", "CHANGELOG.md", "manifest.json", "icon.png", "plugins/AimAssistScale.dll",
-        "docs/AIM_ASSIST_VARIABLES.md", "docs/USAGE.md", "docs/LOADERS.md",
+        "docs/AIM_ASSIST_VARIABLES.md", "docs/USAGE.md", "docs/LOADERS.md", "docs/INSTALLER.md",
         "docs/loaders/NSEN.md", "docs/loaders/VanillaPlus.md", "docs/loaders/Ion.md", "docs/loaders/NSCN.md",
         "mods/AimAssistScale/mod.json",
         "mods/AimAssistScale/mod/scripts/vscripts/ui/aimassist_scale_settings.nut",
