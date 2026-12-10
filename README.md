@@ -18,4 +18,4 @@ Set **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or
 
 ## 构建与测试 / Build and test
 
-Windows x64, MSVC with MASM and Python 3 for the simulated loader tests. <code>build.bat</code> and <code>test.bat</code> respect <code>VCVARS64</code> or discover the toolchain via vswhere. <code>test/offline.py</code> additionally requires capstone and pefile. [辅瞄变量手册 / Aim-assist variables](docs/AIM_ASSIST_VARIABLES.md)
+Windows x64, MSVC with MASM and Python 3 for the simulated loader tests. <code>build.bat</code> and <code>test.bat</code> respect <code>VCVARS64</code> or discover the toolchain via vswhere. <code>test/offline.py</code> additionally requires capstone and pefile. [辅瞄变量手册 / Aim-assist variables](docs/AIM_ASSIST_VARIABLES.md) · [辅瞄系数研究 / Aim-assist coefficients](docs/AIM_ASSIST_COEFFICIENTS.md)
