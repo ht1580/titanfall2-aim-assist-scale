@@ -1,6 +1,8 @@
 #include "hooks.hpp"
 
 #include <bit>
+#include <array>
+#include <cstring>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -24,8 +26,30 @@ void Check(bool value, const char* name)
 
 bool Near(float a, float b) { return std::abs(a - b) < 0.000002f; }
 
+void CheckConVarBounds()
+{
+    std::array<unsigned char, 0x80> variable{};
+    auto readFloat = [&](const std::size_t offset)
+    {
+        float value;
+        std::memcpy(&value, variable.data() + offset, sizeof(value));
+        return value;
+    };
+
+    SetNativePercentageBounds(variable.data());
+    Check(variable[0x60] == 1 && variable[0x68] == 1, "ConVar enables native lower and upper bounds");
+    Check(readFloat(0x64) == 0 && readFloat(0x6c) == 100, "engine-side bounds are exactly [0,100]");
+    Check(ClampPercentage(150) == 100 && ClampPercentage(-1) == 0, "old out-of-range input is normalized");
+    Check(ClampPercentage(100.125f) == 100 && ClampPercentage(99.875f) == 99.875f, "boundary precision");
+    Check(ClampPercentage(std::numeric_limits<float>::max()) == 100, "finite overflow prevention");
+    Check(ClampPercentage(std::numeric_limits<float>::infinity()) == 100, "positive infinity");
+    Check(ClampPercentage(-std::numeric_limits<float>::infinity()) == 0, "negative infinity");
+    Check(ClampPercentage(std::numeric_limits<float>::quiet_NaN()) == 100, "NaN falls back to stock");
+}
+
 int main()
 {
+    CheckConVarBounds();
     Check(StrengthFromPercentage(-20) == 0, "clamp low");
     Check(StrengthFromPercentage(120) == 1, "clamp high");
     Check(StrengthFromPercentage(50) == .5f, "default");

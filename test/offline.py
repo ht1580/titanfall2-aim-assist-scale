@@ -11,7 +11,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.1"
+VERSION = "0.2.3"
 GAME_SHA = "002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc"
 SITES = (
     (0x9B530, 1, 8, 0x9B539),
@@ -49,6 +49,36 @@ def check_original(client):
         corrupt[offset] ^= 1
         assert corrupt != expected
     print("PASS: client hash, all live-block constants, and complete instruction boundaries")
+
+
+def check_engine_bounds(engine):
+    payload = engine.read_bytes()
+    source = (ROOT / "src/AimAssistScale.cpp").read_text(encoding="utf-8")
+    digest = re.search(r"kEngineSha256\{([^}]+)\}", source)[1]
+    expected = bytes(int(value, 16) for value in digest.split(",")).hex()
+    assert file_sha(payload) == expected, "unsupported engine SHA-256"
+    pe = pefile.PE(data=payload)
+    d = Cs(CS_ARCH_X86, CS_MODE_64)
+    image_base = pe.OPTIONAL_HEADER.ImageBase
+
+    def constant(name):
+        return int(re.search(rf"{name} = (0x[0-9A-Fa-f]+);", source)[1], 16)
+
+    table = struct.unpack("<17Q", pe.get_data(constant("kConVarTable"), 17 * 8))
+    assert table[13] - image_base == constant("kConVarSetFloat")
+    assert table[16] - image_base == constant("kConVarClamp")
+
+    # SetValue(char*), SetValue(float), SetValue(int) dispatch the shared clamp.
+    for slot, size in ((12, 0x140), (13, 0xce), (14, 0xd8)):
+        entry = table[slot] - image_base
+        calls = {i.op_str for i in d.disasm(pe.get_data(entry, size), entry) if i.mnemonic == "call"}
+        assert "qword ptr [rax + 0x80]" in calls, f"ConVar setter slot {slot} lost ClampValue"
+
+    clamp = constant("kConVarClamp")
+    accesses = {i.op_str for i in d.disasm(pe.get_data(clamp, 0x37), clamp)}
+    assert "byte ptr [rcx + 0x60], 0" in accesses and "xmm0, dword ptr [rcx + 0x64]" in accesses
+    assert "byte ptr [rcx + 0x68], 0" in accesses and "xmm1, dword ptr [rcx + 0x6c]" in accesses
+    print("PASS: retail engine and console/float/integer setters share the validated native bounds")
 
 
 def check_plugin(binary):
@@ -116,10 +146,13 @@ def check_package(archive_path, binary):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--client", type=Path, required=True)
+    parser.add_argument("--engine", type=Path)
     parser.add_argument("--archive", type=Path)
     args = parser.parse_args()
     binary = ROOT / "build/AimAssistScale.dll"
     check_original(args.client)
+    if args.engine:
+        check_engine_bounds(args.engine)
     check_plugin(binary)
     if args.archive:
         check_package(args.archive, binary)

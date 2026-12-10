@@ -18,12 +18,19 @@
 
 namespace
 {
-constexpr char kVersion[] = "0.2.1";
+constexpr char kVersion[] = "0.2.3";
 constexpr char kCvar[] = "aimassist_strength_pct";
 constexpr std::array<unsigned char, 32> kClientSha256{
     0x00, 0x2b, 0x36, 0x48, 0x7f, 0xec, 0x7c, 0x98, 0x88, 0x29, 0x29, 0xfb, 0xcc, 0xdb, 0x50, 0x6d,
     0x01, 0x46, 0xbb, 0xf3, 0x27, 0x0c, 0xbb, 0x96, 0x4a, 0x4d, 0x21, 0xc5, 0xed, 0xf7, 0xee, 0xbc};
 
+constexpr std::array<unsigned char, 32> kEngineSha256{
+    0x58, 0xeb, 0x1a, 0x1b, 0x44, 0xb3, 0x02, 0x75, 0xbd, 0xd2, 0x13, 0x68, 0xde, 0x26, 0x4d, 0x85,
+    0x6b, 0xc3, 0x10, 0xd3, 0x7d, 0x93, 0xa0, 0xf7, 0x6f, 0x11, 0x1f, 0x00, 0x26, 0x91, 0x34, 0x87};
+constexpr std::uintptr_t kConVarTable = 0x67FD28;
+constexpr std::uintptr_t kConVarSetFloat = 0x417C10;
+constexpr std::uintptr_t kConVarClamp = 0x416D40;
+using ConVarSetFloat = void (*)(void*, float);
 using HookFunction = void (*)();
 
 // The checked v3 holders share these layout contracts. We do not use initData.
@@ -61,6 +68,8 @@ std::atomic<HMODULE> vstdlibModule;
 HMODULE cvarFactoryModule;
 void* cvarInterface;
 const void* strengthConVar;
+ConVarSetFloat strengthConVarSetter;
+bool checkedNativeBounds;
 bool started, attempted, installed, pinned;
 unsigned retryFrames;
 
@@ -94,7 +103,7 @@ struct FileHandle
     HANDLE value;
 };
 
-bool VerifyClientHash(HMODULE module)
+bool VerifyModuleHash(HMODULE module, const std::array<unsigned char, 32>& expected)
 {
     wchar_t path[32768]{};
     const DWORD length = GetModuleFileNameW(module, path, static_cast<DWORD>(std::size(path)));
@@ -126,7 +135,7 @@ bool VerifyClientHash(HMODULE module)
     if (hash)
         BCryptDestroyHash(hash);
     BCryptCloseAlgorithmProvider(algorithm, 0);
-    return ok && digest == kClientSha256;
+    return ok && digest == expected;
 }
 
 const void* FindVar(void* cvar, const char* name)
@@ -155,6 +164,30 @@ float ConVarPercentage(const void* var)
     float value;
     std::memcpy(&value, static_cast<const unsigned char*>(var) + 0x58, sizeof(value));
     return value;
+}
+
+ConVarSetFloat EnableNativeBounds(HMODULE engine, const void* variable)
+{
+    if (!VerifyModuleHash(engine, kEngineSha256))
+        return nullptr;
+
+    const auto base = reinterpret_cast<std::uintptr_t>(engine);
+    const auto* bytes = static_cast<const unsigned char*>(variable);
+    std::uintptr_t table;
+    const void* parent;
+    std::memcpy(&table, bytes, sizeof(table));
+    std::memcpy(&parent, bytes + 0x38, sizeof(parent));
+    if (table != base + kConVarTable || parent != variable)
+        return nullptr;
+
+    std::uintptr_t setter, clamp;
+    std::memcpy(&setter, reinterpret_cast<const void*>(table + 13 * sizeof(setter)), sizeof(setter));
+    std::memcpy(&clamp, reinterpret_cast<const void*>(table + 16 * sizeof(clamp)), sizeof(clamp));
+    if (setter != base + kConVarSetFloat || clamp != base + kConVarClamp)
+        return nullptr;
+
+    SetNativePercentageBounds(const_cast<void*>(variable));
+    return reinterpret_cast<ConVarSetFloat>(setter);
 }
 
 unsigned char* AllocateRelayPage(std::uintptr_t base, const SYSTEM_INFO& system)
@@ -321,7 +354,7 @@ struct ThreadPause
 
 bool Install(HMODULE client)
 {
-    if (!VerifyClientHash(client))
+    if (!VerifyModuleHash(client, kClientSha256))
     {
         Log("client.dll SHA-256 check failed; no detours installed");
         return false;
@@ -490,7 +523,7 @@ public:
     }
     virtual void RunFrame()
     {
-        if (!started || (attempted && !installed))
+        if (!started)
             return;
         if (!strengthConVar)
         {
@@ -519,7 +552,23 @@ public:
             }
         }
 
-        const float scale = StrengthFromPercentage(ConVarPercentage(strengthConVar));
+        if (!checkedNativeBounds)
+        {
+            if (const auto engine = GetModuleHandleW(L"engine.dll"))
+            {
+                checkedNativeBounds = true;
+                strengthConVarSetter = EnableNativeBounds(engine, strengthConVar);
+                Log(strengthConVarSetter ? "enforced native ConVar range 0-100"
+                                         : "native ConVar range unavailable; calculated strength remains capped at 100%");
+            }
+        }
+
+        const float percent = ConVarPercentage(strengthConVar);
+        const float clamped = ClampPercentage(percent);
+        if (strengthConVarSetter && clamped != percent)
+            strengthConVarSetter(const_cast<void*>(strengthConVar), clamped);
+
+        const float scale = StrengthFromPercentage(clamped);
         const auto client = clientModule.load();
         if (!attempted && client && scale != 1.0f)
         {

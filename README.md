@@ -1,4 +1,4 @@
-# AimAssistScale 0.2.1
+# AimAssistScale 0.2.3
 
 **候选包 / NOT_TESTED · Candidate build, verified offline**
 

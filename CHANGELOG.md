@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Limit the native strength ConVar to [0,100] on the verified retail engine and normalize an already-saved out-of-range value.
+- Preserve the independent 100% cap on the computed multiplier.
+- Ordinary edition candidate. In-game verification is pending.
+
 ## 0.2.1
 
 - At 0%, prevent aim-assist target detection from suppressing full-stick turn acceleration. Positive settings retain the stock acceleration gate.

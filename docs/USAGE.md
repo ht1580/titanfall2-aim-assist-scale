@@ -9,12 +9,12 @@
 ### 安装与启动
 
 1. 从 [加载器总览](LOADERS.md) 选择 [NSEN](loaders/NSEN.md)、[VanillaPlus](loaders/VanillaPlus.md)、[Ion](loaders/Ion.md) 或 [NSCN](loaders/NSCN.md)。
-2. 游戏关闭时将 0.2.1 ZIP 的 DLL 和伴随 mod 放到同一个 profile，按对应指南启用。升级时移走同一 profile 中的旧版本，避免拆开放置与 packages 重复。
+2. 游戏关闭时将 0.2.3 ZIP 的 DLL 和伴随 mod 放到同一个 profile，按对应指南启用。升级时移走同一 profile 中的旧版本，避免拆开放置与 packages 重复。
 3. 需要 SHA-256 为 <code>002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc</code> 的 client.dll。启动时检查插件 DLL 同目录的 <code>AimAssistScale.log</code>。
 
 ### 调节
 
-使用 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)**，或在控制台输入 <code>aimassist_strength_pct 30</code>。只输入变量名可查询。范围 0–100%，默认 50，游戏中可修改。伴随 mod 请求将该值写入玩家配置。菜单缺失时检查当前 profile 是否有对应的 UI 提供方。
+使用 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)**，或在控制台输入 <code>aimassist_strength_pct 30</code>。只输入变量名可查询。范围 0–100%，默认 50，游戏中可修改。在已验证的原版引擎上，插件初始化后会为控制台变量启用 0–100 原生限幅并纠正已有越界值。<code>AimAssistScale.log</code> 中的 <code>enforced native ConVar range 0-100</code> 确认这一层已启用。伴随 mod 请求将该值写入玩家配置。菜单缺失时检查当前 profile 是否有对应的 UI 提供方。
 
 100% 走原版计算，50% 把开镜拉枪理想累计比例、减速量和旋转跟踪增量减半，0% 去掉这三个枪械辅助输出，并阻止目标检测压掉满杆转向加速。日志中的 <code>applied 0% gun aim-assist strength</code> 确认 DLL 已应用 0%。近战辅助保持原样。开镜比例基于固定距离、静止靶和完整开镜过程。游戏的入圈门槛、目标筛选和 playlist 规则仍适用。 [辅瞄变量手册](AIM_ASSIST_VARIABLES.md)
 
@@ -30,12 +30,12 @@
 ### Install and launch
 
 1. Pick [NSEN](loaders/NSEN.md), [VanillaPlus](loaders/VanillaPlus.md), [Ion](loaders/Ion.md) or [NSCN](loaders/NSCN.md) from the [loader overview](LOADERS.md).
-2. Close the game and place both components of the 0.2.1 ZIP in the same profile. Follow that guide to enable and launch it. When upgrading, remove the previous copy from the same profile, including any loose copy when moving to packages.
+2. Close the game and place both components of the 0.2.3 ZIP in the same profile. Follow that guide to enable and launch it. When upgrading, remove the previous copy from the same profile, including any loose copy when moving to packages.
 3. The supported client.dll SHA-256 is <code>002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc</code>. Check <code>AimAssistScale.log</code> beside the DLL after launch.
 
 ### Adjust
 
-Use **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or enter <code>aimassist_strength_pct 30</code> in the console. Enter the variable name alone to query the value. Live range is 0–100%, default 50. The companion mod marks the value for archival in the player profile. If the menu is missing, check the UI provider for that profile.
+Use **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or enter <code>aimassist_strength_pct 30</code> in the console. Enter the variable name alone to query the value. Live range is 0–100%, default 50. On the verified retail engine, the native ConVar clamps writes after plugin initialization and the plugin normalizes saved out-of-range values. Look for <code>enforced native ConVar range 0-100</code> in the plugin log. The companion mod marks the value for archival in the player profile. If the menu is missing, check the UI provider for that profile.
 
 100% uses stock calculations. 50% halves ideal cumulative ADS pull, the slowdown amount and the added tracking angle. 0% removes the three gun assist outputs and prevents target detection from suppressing full-stick turn acceleration. The <code>applied 0% gun aim-assist strength</code> log entry confirms the DLL applied 0%. Melee remains unchanged. The ADS ratio assumes a fixed distance, a static target and a full ADS transition. Game entry thresholds, target eligibility and playlist limits still apply. [Aim-assist variables](AIM_ASSIST_VARIABLES.md)
 
