@@ -5,7 +5,7 @@ import zlib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 def png_chunk(name, value):
@@ -40,6 +40,8 @@ def main():
     entries = {name: (ROOT / name).read_bytes() for name in ("README.md", "manifest.json", "CHANGELOG.md")}
     entries["plugins/AimAssistScale.dll"] = (ROOT / "build/AimAssistScale.dll").read_bytes()
     entries["icon.png"] = icon()
+    for doc in sorted((ROOT / "docs").rglob("*.md")):
+        entries[doc.relative_to(ROOT).as_posix()] = doc.read_bytes()
     for file in sorted((ROOT / "mod").rglob("*")):
         if file.is_file():
             entries["mods/AimAssistScale/" + file.relative_to(ROOT / "mod").as_posix()] = file.read_bytes()

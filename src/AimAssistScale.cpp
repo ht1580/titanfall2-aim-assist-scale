@@ -18,13 +18,22 @@
 
 namespace
 {
-constexpr char kVersion[] = "0.1.0";
+constexpr char kVersion[] = "0.2.0";
 constexpr char kCvar[] = "aimassist_strength_pct";
 constexpr std::array<unsigned char, 32> kClientSha256{
     0x00, 0x2b, 0x36, 0x48, 0x7f, 0xec, 0x7c, 0x98, 0x88, 0x29, 0x29, 0xfb, 0xcc, 0xdb, 0x50, 0x6d,
     0x01, 0x46, 0xbb, 0xf3, 0x27, 0x0c, 0xbb, 0x96, 0x4a, 0x4d, 0x21, 0xc5, 0xed, 0xf7, 0xee, 0xbc};
 
 using HookFunction = void (*)();
+
+// The checked v3 holders share these layout contracts. We do not use initData.
+struct PluginNorthstarData
+{
+    HMODULE pluginHandle;
+    std::uint64_t size;
+};
+
+struct CSquirrelVM;
 
 struct Site
 {
@@ -47,8 +56,9 @@ const std::array<Site, 3> kSites{{
 HMODULE selfModule;
 std::atomic<HMODULE> clientModule;
 std::atomic<HMODULE> vstdlibModule;
+HMODULE cvarFactoryModule;
 void* cvarInterface;
-void* strengthConVar;
+const void* strengthConVar;
 bool started, attempted, installed, pinned;
 unsigned retryFrames;
 
@@ -117,9 +127,10 @@ bool VerifyClientHash(HMODULE module)
     return ok && digest == kClientSha256;
 }
 
-void* FindVar(void* cvar, const char* name)
+const void* FindVar(void* cvar, const char* name)
 {
-    using Find = void* (*)(void*, const char*);
+    // VEngineCvar007 slot 16 is the const FindVar overload on these client builds.
+    using Find = const void* (*)(const void*, const char*);
     const auto table = *static_cast<void***>(cvar);
     return reinterpret_cast<Find>(table[16])(cvar, name);
 }
@@ -452,7 +463,7 @@ public:
 class PluginCallbacks
 {
 public:
-    virtual void Init(HMODULE, const void*, bool)
+    virtual void Init(HMODULE, const PluginNorthstarData*, bool)
     {
         CaptureLoadedModules();
         started = true;
@@ -460,14 +471,16 @@ public:
     }
     virtual void Finalize() { CaptureLoadedModules(); }
     virtual bool Unload() { return !pinned; }
-    virtual void OnSqvmCreated(void*) {}
-    virtual void OnSqvmDestroying(void*) {}
+    virtual void OnSqvmCreated(CSquirrelVM*) {}
+    virtual void OnSqvmDestroying(CSquirrelVM*) {}
     virtual void OnLibraryLoaded(HMODULE module, const char* name)
     {
         if (!name)
             return;
-        const auto* tail = std::strrchr(name, '\\');
-        name = tail ? tail + 1 : name;
+        // Some hosts supply a filename, others pass through a full module path.
+        for (const char* cursor = name; *cursor; ++cursor)
+            if (*cursor == '\\' || *cursor == '/')
+                name = cursor + 1;
         if (!_stricmp(name, "client.dll") || !_stricmp(name, "client"))
             clientModule.store(module);
         if (!_stricmp(name, "vstdlib.dll") || !_stricmp(name, "vstdlib"))
@@ -487,10 +500,16 @@ public:
             const auto library = vstdlibModule.load();
             if (!library)
                 return;
-            if (!cvarInterface)
+            if (library != cvarFactoryModule)
+            {
+                cvarFactoryModule = library;
                 cvarInterface = ResolveCvar(library);
-            if (cvarInterface)
-                strengthConVar = FindVar(cvarInterface, kCvar);
+                if (!cvarInterface)
+                    Log("VEngineCvar007 unavailable; scale stays at 100%");
+            }
+            if (!cvarInterface)
+                return;
+            strengthConVar = FindVar(cvarInterface, kCvar);
             if (!strengthConVar)
             {
                 retryFrames = 119;

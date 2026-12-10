@@ -11,7 +11,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 GAME_SHA = "002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc"
 SITES = (
     (0x9B530, 1, 8, 0x9B539),
@@ -82,6 +82,8 @@ def check_plugin(binary):
 def check_package(archive_path, binary):
     expected = {
         "README.md", "CHANGELOG.md", "manifest.json", "icon.png", "plugins/AimAssistScale.dll",
+        "docs/AIM_ASSIST_VARIABLES.md", "docs/USAGE.md", "docs/LOADERS.md",
+        "docs/loaders/NSEN.md", "docs/loaders/VanillaPlus.md", "docs/loaders/Ion.md", "docs/loaders/NSCN.md",
         "mods/AimAssistScale/mod.json",
         "mods/AimAssistScale/mod/scripts/vscripts/ui/aimassist_scale_settings.nut",
     }
@@ -89,6 +91,9 @@ def check_package(archive_path, binary):
         assert archive.testzip() is None
         assert len(archive.namelist()) == len(expected) and set(archive.namelist()) == expected
         assert archive.read("plugins/AimAssistScale.dll") == binary.read_bytes()
+        for name in expected:
+            if name.endswith(".md"):
+                assert archive.read(name) == (ROOT / name).read_bytes()
         icon = archive.read("icon.png")
         assert icon[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack_from(">II", icon, 16) == (256, 256)
         raw_manifest = archive.read("manifest.json")
