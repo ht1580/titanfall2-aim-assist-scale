@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Controller builds publish coefficients when the effective values change. Settings still save independently, including inactive mode values.
+- Existing limits, effect equations, settings, menu, and loader support apply.
+
 ## 0.3.0
 
 - Added General and Detail modes, a standalone settings menu, per-effect commands, zero reset, and local preferences.

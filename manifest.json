@@ -1,6 +1,6 @@
 {
     "name": "AimAssistScale",
-    "version_number": "0.3.0",
+    "version_number": "0.3.1",
     "website_url": "https://github.com/ht1580/titanfall2-aim-assist-scale",
     "description": "General and per-effect controller aim-assist settings, capped at 100 percent.",
     "dependencies": []
