@@ -1,6 +1,6 @@
 # Windows 自动安装 / Windows installer
 
-AimAssistScale 0.3.1 是候选版。安装器和 ZIP 使用同一发布版本。菜单和游戏内手柄效果待实测。
+AimAssistScale 0.3.1 是正式版。安装器和 ZIP 使用同一发布版本。菜单和游戏内手柄效果待实测。
 
 ## 中文
 

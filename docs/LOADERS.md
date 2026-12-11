@@ -1,6 +1,6 @@
 # 加载器总览 / Loader overview
 
-**候选包 / NOT_TESTED** · The status describes the interfaces and components available for each configuration. No in-game run yet.
+**正式版 / Official release** · The status describes the interfaces and components available for each configuration. No in-game run yet.
 
 | 加载器 / Loader | 原生接口 / Native ABI | ConVars 与滑条 / ConVars and slider | 官服 / Official | 北服 / Community | 路径 / Paths | 结论 / Status |
 | --- | --- | --- | --- | --- | --- | --- |

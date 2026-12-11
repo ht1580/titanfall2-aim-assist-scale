@@ -1,10 +1,10 @@
 # NSEN · Upstream Northstar v1.31.16
 
-**候选包 / NOT_TESTED** · Candidate build, verified offline.
+**正式版 / Official release** · In-game verification pending.
 
 ## 中文
 
-1. 从 [Northstar v1.31.16 发布页](https://github.com/R2Northstar/Northstar/releases/tag/v1.31.16) 确认已装国际版。退出游戏。默认 profile 是 <code>R2Northstar</code>。把候选 ZIP 的 <code>plugins/AimAssistScale.dll</code> 和 <code>mods/AimAssistScale/</code> 复制到该 profile 下的同名目录，在 Mods 菜单启用 AimAssistScale。
+1. 从 [Northstar v1.31.16 发布页](https://github.com/R2Northstar/Northstar/releases/tag/v1.31.16) 确认已装国际版。退出游戏。默认 profile 是 <code>R2Northstar</code>。把正式版 ZIP 的 <code>plugins/AimAssistScale.dll</code> 和 <code>mods/AimAssistScale/</code> 复制到该 profile 下的同名目录，在 Mods 菜单启用 AimAssistScale。
 2. 北服用 Steam/EA 参数 <code>-northstar -profile=R2Northstar</code>，从 Server Browser 进入。官服用 <code>-northstar -vanilla -profile=R2Northstar</code>，在 Mods 菜单停用被标为与原版模式不兼容的 mod。使用 <code>NorthstarLauncher.exe</code> 时保留相同的 profile 和模式参数。避免使用 <code>-noplugins</code>。
 3. 使用自定义 profile 时，先确认它加载 v1.31.16 同版核心。标准发布的核心位于 <code>R2Northstar/Northstar.dll</code>。当前代理找所选 profile 内的核心，找不到才回退游戏根目录。把 AimAssistScale 两个组件放在实际选中的 profile。
 
@@ -14,7 +14,7 @@
 
 ## English
 
-1. Confirm your [Northstar v1.31.16 installation](https://github.com/R2Northstar/Northstar/releases/tag/v1.31.16). Close the game. In the default <code>R2Northstar</code> profile, copy <code>plugins/AimAssistScale.dll</code> and <code>mods/AimAssistScale/</code> from the candidate ZIP into the corresponding folders and enable AimAssistScale in Mods.
+1. Confirm your [Northstar v1.31.16 installation](https://github.com/R2Northstar/Northstar/releases/tag/v1.31.16). Close the game. In the default <code>R2Northstar</code> profile, copy <code>plugins/AimAssistScale.dll</code> and <code>mods/AimAssistScale/</code> from the release ZIP into the corresponding folders and enable AimAssistScale in Mods.
 2. For community servers, launch Steam/EA with <code>-northstar -profile=R2Northstar</code> and use Server Browser. For official matchmaking, use <code>-northstar -vanilla -profile=R2Northstar</code> and disable mods flagged as incompatible with vanilla mode. If launching through <code>NorthstarLauncher.exe</code>, use the same profile and mode arguments. Leave <code>-noplugins</code> out.
 3. For a custom profile, confirm it resolves the same core build. The release ships its core in <code>R2Northstar/Northstar.dll</code>. The proxy looks in the selected profile and falls back to the game root. Place both AimAssistScale components under the selected profile.
 

@@ -1,6 +1,6 @@
 # VanillaPlus 2.5.1 · Upstream Northstar
 
-**候选包 / NOT_TESTED** · Candidate build, verified offline.
+**正式版 / Official release** · In-game verification pending.
 
 ## 中文
 

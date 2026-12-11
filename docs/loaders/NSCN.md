@@ -1,6 +1,6 @@
 # NSCN · NorthStarCN v1.18.0
 
-**候选包 / NOT_TESTED** · Candidate build, verified offline.
+**正式版 / Official release** · In-game verification pending.
 
 ## 中文
 
