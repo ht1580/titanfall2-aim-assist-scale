@@ -1,7 +1,7 @@
 {
     "Name": "AimAssistScale",
     "Description": "Adjust the overall strength or individual effects of stock gun controller aim assist, from 0% to 100%.",
-    "Version": "0.3.1",
+    "Version": "0.3.2",
     "LoadPriority": 10,
     "RequiredOnClient": false,
     "ConVars": [

@@ -1,4 +1,4 @@
-# AimAssistScale 0.3.1
+# AimAssistScale 0.3.2
 
 **正式版 · 游戏内效果待验证 / Official release · In-game verification pending**
 

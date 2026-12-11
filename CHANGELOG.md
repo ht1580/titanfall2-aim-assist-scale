@@ -1,9 +1,9 @@
 # Changelog
 
-## 0.3.1
+## 0.3.2
 
-- Controller builds publish coefficients when the effective values change. Settings still save independently, including inactive mode values.
-- Existing limits, effect equations, settings, menu, and loader support apply.
+- Reuses the normalized General multiplier across effects and checks the previous zero state only when the next strength is zero.
+- Saves named settings in JSON and imports existing settings on first use. The 0.3.0 effect equations, menu, and loader support still apply.
 
 ## 0.3.0
 
