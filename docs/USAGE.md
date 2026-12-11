@@ -1,47 +1,33 @@
-# 用法与排错 / Usage and troubleshooting
+# 使用与排错 / Usage and troubleshooting
 
-[自动安装说明 / Windows installer](INSTALLER.md)
+**候选版 / Prerelease**。新菜单与对局手感待实机验证。
 
-**候选包 / NOT_TESTED** · Verified offline only.
+## 安装
 
-## 中文
+关闭游戏。将 0.3.0 ZIP 中的插件和伴随 mod 安装到同一个 profile。升级时留一份生效版本，避免散装目录和整包目录同时加载。参考 [四种加载器的说明](LOADERS.md) 或使用 [Windows 安装器](INSTALLER.md)。
 
-### 安装与启动
+## 设置
 
-1. 从 [加载器总览](LOADERS.md) 选择 [NSEN](loaders/NSEN.md)、[VanillaPlus](loaders/VanillaPlus.md)、[Ion](loaders/Ion.md) 或 [NSCN](loaders/NSCN.md)。
-2. 游戏关闭时将 0.2.3 ZIP 的 DLL 和伴随 mod 放到同一个 profile，按对应指南启用。升级时移走同一 profile 中的旧版本，避免拆开放置与 packages 重复。
-3. 需要 SHA-256 为 <code>002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc</code> 的 client.dll。启动时检查插件 DLL 同目录的 <code>AimAssistScale.log</code>。
+输入 `aimassist_menu` 打开菜单。点击 Mode 切换模式，填入百分比，按 **Apply & Save**。游戏也接受下列控制台变量。只输入变量名可读取当前值。
 
-### 调节
+| 设置 | 命令 | 效果 |
+|---|---|---|
+| 模式 | `aimassist_mode 0` 或 `aimassist_mode 1` | General 使用总体值。Detail 使用其余四个强度值。 |
+| 总体 | `aimassist_strength_pct 50` | General 下统一缩放四项。 |
+| 减速 | `aimassist_friction_pct 50` | 减少有效目标附近的摇杆转角。 |
+| 旋转跟踪 | `aimassist_rotation_pct 50` | 按目标运动给镜头添加转角。 |
+| 开镜拉动 | `aimassist_ads_pct 50` | 调整进入 ADS 过程中的镜头拉动。 |
+| 满杆抑制 | `aimassist_turn_suppression_pct 50` | 调整有目标时被压掉的额外满杆转向加速。0 保留普通满杆加速，100 采用原版有目标时的抑制。 |
+| 清零 | `aimassist_reset` | 所有强度设为 0，模式回到 General。 |
 
-使用 **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)**，或在控制台输入 <code>aimassist_strength_pct 30</code>。只输入变量名可查询。范围 0–100%，默认 50，游戏中可修改。在已验证的原版引擎上，插件初始化后会为控制台变量启用 0–100 原生限幅并纠正已有越界值。<code>AimAssistScale.log</code> 中的 <code>enforced native ConVar range 0-100</code> 确认这一层已启用。伴随 mod 请求将该值写入玩家配置。菜单缺失时检查当前 profile 是否有对应的 UI 提供方。
+公共版所有强度都在 0–100%。两组数值各自保留。修改后自动写入 DLL 同目录的 `AimAssistScale.settings`，下次启动时加载。游戏的目标筛选、距离、角度和空间衰减仍按原版规则。近战辅助走原版路径。
 
-100% 走原版计算，50% 把开镜拉枪理想累计比例、减速量和旋转跟踪增量减半，0% 去掉这三个枪械辅助输出，并阻止目标检测压掉满杆转向加速。日志中的 <code>applied 0% gun aim-assist strength</code> 确认 DLL 已应用 0%。近战辅助保持原样。开镜比例基于固定距离、静止靶和完整开镜过程。游戏的入圈门槛、目标筛选和 playlist 规则仍适用。 [辅瞄变量手册](AIM_ASSIST_VARIABLES.md)
+`aimassist_strength_pct 60` 表示以本作原版效果为基准的 60%。如果原版在某一刻的减速增益是 0.65，设 60 后增益为 0.79，实际减速为 21%。0.2.3 在所有非零倍率下保留了完整的满杆抑制。0.3.0 在有效目标出现时按所选比例压低原版加速输出。[辅瞄系数研究](AIM_ASSIST_COEFFICIENTS.md)
 
-### 排错与卸载
+## Troubleshooting
 
-- 缺少初始化日志时，核对启动 profile、核心 ABI 和插件所在目录，再确认启动参数未禁用插件。
-- 控制台提示未知变量时，核对同一 profile 的伴随 mod 是否启用。低于 100% 时应见 <code>validated client SHA-256 and installed all four gun aim-assist detours</code>。
-- 校验失败会记录原因并保持 100%。回报问题时附加载器版本、启动参数和日志。
-- 首次启用低于 100% 时会校验磁盘文件，可能短暂停顿。切回 100% 恢复原版计算。关闭游戏后移除 DLL 和 mod 即可卸载，Ion 若用整包方式则移除对应包目录。
-
-## English
-
-### Install and launch
-
-1. Pick [NSEN](loaders/NSEN.md), [VanillaPlus](loaders/VanillaPlus.md), [Ion](loaders/Ion.md) or [NSCN](loaders/NSCN.md) from the [loader overview](LOADERS.md).
-2. Close the game and place both components of the 0.2.3 ZIP in the same profile. Follow that guide to enable and launch it. When upgrading, remove the previous copy from the same profile, including any loose copy when moving to packages.
-3. The supported client.dll SHA-256 is <code>002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc</code>. Check <code>AimAssistScale.log</code> beside the DLL after launch.
-
-### Adjust
-
-Use **Mod Settings → AimAssistScale → Controller → Gun aim assist (%)** or enter <code>aimassist_strength_pct 30</code> in the console. Enter the variable name alone to query the value. Live range is 0–100%, default 50. On the verified retail engine, the native ConVar clamps writes after plugin initialization and the plugin normalizes saved out-of-range values. Look for <code>enforced native ConVar range 0-100</code> in the plugin log. The companion mod marks the value for archival in the player profile. If the menu is missing, check the UI provider for that profile.
-
-100% uses stock calculations. 50% halves ideal cumulative ADS pull, the slowdown amount and the added tracking angle. 0% removes the three gun assist outputs and prevents target detection from suppressing full-stick turn acceleration. The <code>applied 0% gun aim-assist strength</code> log entry confirms the DLL applied 0%. Melee remains unchanged. The ADS ratio assumes a fixed distance, a static target and a full ADS transition. Game entry thresholds, target eligibility and playlist limits still apply. [Aim-assist variables](AIM_ASSIST_VARIABLES.md)
-
-### Troubleshoot and uninstall
-
-- If the initialization log is missing, check the selected profile, core ABI, plugin directory and any arguments that disable plugins.
-- If the console reports an unknown variable, check that the companion mod is enabled in the same profile. Below 100%, look for <code>validated client SHA-256 and installed all four gun aim-assist detours</code>.
-- A failed build or byte check is logged and retains 100%. Include the loader version, launch options and log in a problem report.
-- The first setting below 100% can cause a brief hitch during the disk check. Returning to 100% restores stock calculations. Close the game and remove the DLL and mod to uninstall, or remove the entire AimAssistScale package directory if installed as a package.
+- Use `aimassist_menu` to open settings and **Apply & Save** to write your numeric edits. General sets all four effects together. Detail keeps them independent.
+- A value of 100% uses the stock path for that effect. Full-stick suppression at 0% lets the ordinary acceleration ramp run near a selected target. Target selection and falloff follow the stock path.
+- Check `AimAssistScale.log` beside the DLL after launch. A working installation with a non-stock setting prints `installed all five gun aim-assist detours`. A failed build hash or instruction validation leaves the stock path in use.
+- If the command is unknown, check the companion mod and plugin under the profile you launched. Supported client SHA-256 is `002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc`.
+- Close the game before removing the DLL and companion mod. A package install can be removed by moving its package directory out of the profile.

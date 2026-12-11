@@ -5,7 +5,7 @@ import zlib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.2.3"
+VERSION = "0.3.0"
 
 
 def png_chunk(name, value):

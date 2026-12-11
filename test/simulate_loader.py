@@ -9,6 +9,9 @@ import tempfile
 
 def simulate_case(fixture, binary, case):
     mock = ct.WinDLL(str(fixture))
+    engine = binary.with_name("engine.dll")
+    shutil.copyfile(fixture, engine)
+    mock_engine = ct.WinDLL(str(engine))
     mock.SetPercentage.argtypes = [ct.c_float]
     plugin = ct.WinDLL(str(binary))
     plugin.CreateInterface.argtypes = [ct.c_char_p, ct.POINTER(ct.c_int)]
@@ -51,11 +54,11 @@ def simulate_case(fixture, binary, case):
         assert unload(obj)
         return
 
-    assert mock.GetFindCalls() == 1
+    assert mock.GetFindCalls() == 6
     mock.SetPercentage(100.0)
     for _ in range(120):
         frame(obj)
-    assert mock.GetFactoryCalls() == 1 and mock.GetFindCalls() == 2
+    assert mock.GetFactoryCalls() == 1 and mock.GetFindCalls() == 12
     assert "SHA-256 check failed" not in log.read_text(encoding="ascii"), "100% must not attempt installation"
 
     mock.SetPercentage(50.0)
@@ -63,7 +66,7 @@ def simulate_case(fixture, binary, case):
         frame(obj)
     events = log.read_text(encoding="ascii")
     assert events.count("SHA-256 check failed; no detours installed") == 1
-    assert "installed all four" not in events and unload(obj)
+    assert "installed all five" not in events and unload(obj)
 
 
 def check_simulations(binary):

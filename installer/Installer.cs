@@ -20,7 +20,8 @@ internal static class Installer
     static readonly string[] Payload = {
         "plugins/AimAssistScale.dll",
         "mods/AimAssistScale/mod.json",
-        "mods/AimAssistScale/mod/scripts/vscripts/ui/aimassist_scale_settings.nut"
+        "mods/AimAssistScale/mod/scripts/vscripts/ui/aimassist_scale_settings.nut",
+        "mods/AimAssistScale/mod/resource/ui/menus/aimassist_scale.menu"
     };
 
     // Tokenize KeyValues without flattening unrelated apps or account settings.

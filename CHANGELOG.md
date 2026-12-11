@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added General and Detail modes, a standalone settings menu, per-effect commands, zero reset, and local preferences.
+- Full-stick turn suppression now follows the effective percentage. Candidate geometry and native spatial falloff use the stock path.
+- Rebuilt the Windows installer with the new menu resource. Game and loader behavior await live verification.
+
 ## 0.2.3
 
 - Limit the native strength ConVar to [0,100] on the verified retail engine and normalize an already-saved out-of-range value.

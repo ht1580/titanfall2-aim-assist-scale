@@ -1,7 +1,7 @@
 {
     "Name": "AimAssistScale",
-    "Description": "Adjust stock gun controller aim assist from 0% to 100%.",
-    "Version": "0.2.3",
+    "Description": "Adjust the overall strength or individual effects of stock gun controller aim assist, from 0% to 100%.",
+    "Version": "0.3.0",
     "LoadPriority": 10,
     "RequiredOnClient": false,
     "ConVars": [
@@ -9,7 +9,37 @@
             "Name": "aimassist_strength_pct",
             "DefaultValue": "50",
             "Flags": 16777216,
-            "HelpString": "AimAssistScale gun controller assist percentage. 0-100, default 50."
+            "HelpString": "Overall controller aim-assist multiplier in General mode, 0 to 100."
+        },
+        {
+            "Name": "aimassist_mode",
+            "DefaultValue": "0",
+            "Flags": 16777216,
+            "HelpString": "0 uses General; 1 uses the individual Detail settings."
+        },
+        {
+            "Name": "aimassist_friction_pct",
+            "DefaultValue": "50",
+            "Flags": 16777216,
+            "HelpString": "Detail mode slowdown around valid targets, 0 to 100."
+        },
+        {
+            "Name": "aimassist_rotation_pct",
+            "DefaultValue": "50",
+            "Flags": 16777216,
+            "HelpString": "Detail mode extra rotation following target motion, 0 to 100."
+        },
+        {
+            "Name": "aimassist_ads_pct",
+            "DefaultValue": "50",
+            "Flags": 16777216,
+            "HelpString": "Detail mode pull strength during zoom-in, 0 to 100."
+        },
+        {
+            "Name": "aimassist_turn_suppression_pct",
+            "DefaultValue": "50",
+            "Flags": 16777216,
+            "HelpString": "Detail mode amount of full-stick turn acceleration suppressed near valid targets, 0 to 100."
         }
     ],
     "Scripts": [
@@ -17,8 +47,22 @@
             "Path": "ui/aimassist_scale_settings.nut",
             "RunOn": "UI",
             "UICallback": {
-                "After": "AimAssistScale_RegisterSlider"
+                "Before": "AimAssistScale_RegisterSettings"
             }
+        }
+    ],
+    "ConCommands": [
+        {
+            "Name": "aimassist_menu",
+            "Function": "AimAssistScale_OpenSettings",
+            "Context": "UI",
+            "HelpString": "Open controller aim-assist settings."
+        },
+        {
+            "Name": "aimassist_reset",
+            "Function": "AimAssistScale_ResetSettings",
+            "Context": "UI",
+            "HelpString": "Set all controller aim-assist strengths and mode to zero."
         }
     ]
 }

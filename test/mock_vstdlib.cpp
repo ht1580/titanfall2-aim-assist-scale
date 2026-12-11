@@ -8,14 +8,21 @@ struct MockCvar
     Slot* vtable;
 };
 
-alignas(8) unsigned char variable[0x60]{};
+constexpr const char* names[]{
+    "aimassist_mode", "aimassist_strength_pct", "aimassist_friction_pct",
+    "aimassist_rotation_pct", "aimassist_ads_pct", "aimassist_turn_suppression_pct"};
+alignas(8) unsigned char variables[6][0x80]{};
 bool registered, factoryEnabled = true;
 unsigned factoryCalls, findCalls;
 
 void* FindVar(const void*, const char* name)
 {
     ++findCalls;
-    return registered && std::strcmp(name, "aimassist_strength_pct") == 0 ? variable : nullptr;
+    if (registered)
+        for (unsigned i = 0; i < 6; ++i)
+            if (std::strcmp(name, names[i]) == 0)
+                return variables[i];
+    return nullptr;
 }
 
 Slot slots[17]{nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
@@ -35,7 +42,7 @@ extern "C" __declspec(dllexport) void* CreateInterface(const char* name, int* st
 extern "C" __declspec(dllexport) void SetPercentage(float value)
 {
     registered = true;
-    std::memcpy(variable + 0x58, &value, sizeof(value));
+    std::memcpy(variables[1] + 0x58, &value, sizeof(value));
 }
 
 extern "C" __declspec(dllexport) void DisableFactory() { factoryEnabled = false; }

@@ -1,7 +1,8 @@
 ﻿param(
     [Parameter(Mandatory = $true)][string]$Archive,
     [Parameter(Mandatory = $true)][string]$Output,
-    [string]$TestDirectory = [IO.Path]::GetTempPath()
+    [string]$TestDirectory = [IO.Path]::GetTempPath(),
+    [switch]$SkipTests
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
@@ -30,6 +31,10 @@ $exe = [IO.Path]::GetFullPath($Output)
 $common = @('/nologo', '/warnaserror+', '/target:exe', '/platform:x64', '/optimize+', '/reference:System.IO.Compression.dll')
 & $csc @common "/out:$exe" "/win32manifest:$manifest" /main:Installer $source $constants
 if ($LASTEXITCODE -ne 0) { throw 'Installer compilation failed.' }
+if ($SkipTests) {
+    Get-FileHash -LiteralPath $exe,$zip.FullName -Algorithm SHA256
+    return
+}
 $test = Join-Path $build 'InstallerTests.exe'
 & $csc @common "/out:$test" /main:InstallerTests $source $constants (Join-Path $PSScriptRoot 'InstallerTests.cs')
 if ($LASTEXITCODE -ne 0) { throw 'Installer test compilation failed.' }

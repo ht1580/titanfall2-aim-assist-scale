@@ -1,0 +1,332 @@
+"resource/ui/menus/aimassist_scale.menu"
+{
+    "menu"
+    {
+        "ControlName" "Frame"
+        "xpos" "0"
+        "ypos" "0"
+        "zpos" "3"
+        "wide" "f0"
+        "tall" "f0"
+        "visible" "1"
+        "enabled" "1"
+        "PaintBackgroundType" "0"
+        "infocus_bgcolor_override" "0 0 0 0"
+        "outoffocus_bgcolor_override" "0 0 0 0"
+
+        "Vignette"
+        {
+            "ControlName" "ImagePanel"
+            "InheritProperties" "MenuVignette"
+        }
+
+        "Backdrop"
+        {
+            "ControlName" "ImagePanel"
+            "image" "vgui/hud/white"
+            "drawColor" "15 19 26 245"
+            "xpos" "%12"
+            "ypos" "%12"
+            "wide" "%76"
+            "tall" "%73"
+            "zpos" "1"
+        }
+
+        "Title"
+        {
+            "ControlName" "Label"
+            "font" "DefaultBold_43"
+            "labelText" "AimAssistScale   Controller"
+            "xpos" "%16"
+            "ypos" "%16"
+            "wide" "%66"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "ModeButton"
+        {
+            "ControlName" "RuiButton"
+            "InheritProperties" "RuiSmallButton"
+            "labelText" "Mode 0   General"
+            "xpos" "%16"
+            "ypos" "%24"
+            "wide" "%22"
+            "tall" "42"
+            "zpos" "2"
+        }
+
+        "ModeHint"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" ""
+            "xpos" "%41"
+            "ypos" "%24"
+            "wide" "%43"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "GeneralLabel"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Overall"
+            "xpos" "%16"
+            "ypos" "%31"
+            "wide" "%19"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "GeneralValue"
+        {
+            "ControlName" "TextEntry"
+            "font" "Default_21"
+            "xpos" "%36"
+            "ypos" "%31"
+            "wide" "%8"
+            "tall" "32"
+            "zpos" "100"
+            "editable" "1"
+            "maxchars" "10"
+            "allowRightClickMenu" "0"
+            "allowSpecialCharacters" "1"
+        }
+
+        "GeneralHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Controls all four effects in General mode"
+            "xpos" "%47"
+            "ypos" "%31"
+            "wide" "%36"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "FrictionLabel"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Slowdown"
+            "xpos" "%16"
+            "ypos" "%38"
+            "wide" "%19"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "FrictionValue"
+        {
+            "ControlName" "TextEntry"
+            "font" "Default_21"
+            "xpos" "%36"
+            "ypos" "%38"
+            "wide" "%8"
+            "tall" "32"
+            "zpos" "100"
+            "editable" "1"
+            "maxchars" "10"
+            "allowRightClickMenu" "0"
+            "allowSpecialCharacters" "1"
+        }
+
+        "FrictionHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Reduces stick movement near an eligible target"
+            "xpos" "%47"
+            "ypos" "%38"
+            "wide" "%36"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "RotationLabel"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Rotational tracking"
+            "xpos" "%16"
+            "ypos" "%45"
+            "wide" "%19"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "RotationValue"
+        {
+            "ControlName" "TextEntry"
+            "font" "Default_21"
+            "xpos" "%36"
+            "ypos" "%45"
+            "wide" "%8"
+            "tall" "32"
+            "zpos" "100"
+            "editable" "1"
+            "maxchars" "10"
+            "allowRightClickMenu" "0"
+            "allowSpecialCharacters" "1"
+        }
+
+        "RotationHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Adds camera rotation as the target moves"
+            "xpos" "%47"
+            "ypos" "%45"
+            "wide" "%36"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "AdsLabel"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "ADS pull"
+            "xpos" "%16"
+            "ypos" "%52"
+            "wide" "%19"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "AdsValue"
+        {
+            "ControlName" "TextEntry"
+            "font" "Default_21"
+            "xpos" "%36"
+            "ypos" "%52"
+            "wide" "%8"
+            "tall" "32"
+            "zpos" "100"
+            "editable" "1"
+            "maxchars" "10"
+            "allowRightClickMenu" "0"
+            "allowSpecialCharacters" "1"
+        }
+
+        "AdsHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Pulls toward the target while zooming in"
+            "xpos" "%47"
+            "ypos" "%52"
+            "wide" "%36"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "TurnLabel"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Full-stick suppression"
+            "xpos" "%16"
+            "ypos" "%59"
+            "wide" "%19"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "TurnValue"
+        {
+            "ControlName" "TextEntry"
+            "font" "Default_21"
+            "xpos" "%36"
+            "ypos" "%59"
+            "wide" "%8"
+            "tall" "32"
+            "zpos" "100"
+            "editable" "1"
+            "maxchars" "10"
+            "allowRightClickMenu" "0"
+            "allowSpecialCharacters" "1"
+        }
+
+        "TurnHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Reduces extra turn acceleration near a target"
+            "xpos" "%47"
+            "ypos" "%59"
+            "wide" "%36"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "RangeHelp"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" "Target selection and falloff use the stock rules."
+            "xpos" "%16"
+            "ypos" "%67"
+            "wide" "%67"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "Status"
+        {
+            "ControlName" "Label"
+            "font" "Default_21"
+            "labelText" ""
+            "xpos" "%16"
+            "ypos" "%71"
+            "wide" "%66"
+            "tall" "34"
+            "zpos" "2"
+        }
+
+        "ApplyButton"
+        {
+            "ControlName" "RuiButton"
+            "InheritProperties" "RuiSmallButton"
+            "labelText" "Apply & Save"
+            "xpos" "%16"
+            "ypos" "%77"
+            "wide" "%18"
+            "tall" "42"
+            "zpos" "2"
+        }
+
+        "ResetButton"
+        {
+            "ControlName" "RuiButton"
+            "InheritProperties" "RuiSmallButton"
+            "labelText" "Reset to Zero"
+            "xpos" "%40"
+            "ypos" "%77"
+            "wide" "%18"
+            "tall" "42"
+            "zpos" "2"
+        }
+
+        "BackButton"
+        {
+            "ControlName" "RuiButton"
+            "InheritProperties" "RuiSmallButton"
+            "labelText" "Back"
+            "xpos" "%64"
+            "ypos" "%77"
+            "wide" "%18"
+            "tall" "42"
+            "zpos" "2"
+        }
+
+        "FooterButtons"
+        {
+            "ControlName" "CNestedPanel"
+            "InheritProperties" "FooterButtons"
+        }
+    }
+}

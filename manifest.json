@@ -1,7 +1,7 @@
 {
     "name": "AimAssistScale",
-    "version_number": "0.2.3",
+    "version_number": "0.3.0",
     "website_url": "https://github.com/ht1580/titanfall2-aim-assist-scale",
-    "description": "Live 0-100% gun controller aim-assist scaling for Northstar v3 plugin loaders. Candidate.",
+    "description": "General and per-effect controller aim-assist settings, capped at 100 percent.",
     "dependencies": []
 }

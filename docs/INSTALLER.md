@@ -1,13 +1,13 @@
 # Windows 自动安装 / Windows installer
 
-AimAssistScale 0.2.3 是候选版。安装器已通过离线安装与升级测试，游戏内手柄效果仍待实测。
+AimAssistScale 0.3.0 是候选版。安装器和 ZIP 使用同一发布版本。菜单和游戏内手柄效果待实测。
 
 ## 中文
 
 ### 准备
 
 - 找到 **Titanfall 2 的游戏根目录**。从 Steam 库右键游戏 → 管理 → 浏览本地文件。正确目录里有 Titanfall2.exe。
-- 从发布页下载 **AimAssistScale-Installer.exe** 和 **AimAssistScale-0.2.3.zip**，把两份文件放到游戏根目录。ZIP 保持完整。 [下载](https://github.com/ht1580/titanfall2-aim-assist-scale/releases/tag/v0.2.3)
+- 从发布页下载 **AimAssistScale-Installer.exe** 和 **AimAssistScale-0.3.0.zip**，把两份文件放到游戏根目录。ZIP 保持完整。 [下载](https://github.com/ht1580/titanfall2-aim-assist-scale/releases/tag/v0.3.0)
 - 先配置好 Northstar 加载器并退出游戏。各加载器的版本、启动方式和菜单依赖见 [加载器总览](LOADERS.md)。
 
 ### 自动安装
@@ -20,8 +20,8 @@ AimAssistScale 0.2.3 是候选版。安装器已通过离线安装与升级测�
 
 ### 安装后验证
 
-- 如果原来禁用了 AimAssistScale，启动游戏后在 Mods 里启用它。强度可在 Mod Settings 调，或者在控制台输入 <code>aimassist_strength_pct 0</code>。范围 0–100，默认 50。
-- 检查 DLL 旁的 AimAssistScale.log。0.2.3 成功安装四处修改后会打印 <code>installed all four gun aim-assist detours</code>。DLL 实际应用 0% 会打印 <code>applied 0% gun aim-assist strength</code>。Northstar 主日志出现滑条注册，只确认脚本 Mod 已加载。
+- 如果原来禁用了 AimAssistScale，启动游戏后在 Mods 里启用它。强度可在 `aimassist_menu` 调，或者在控制台输入 <code>aimassist_strength_pct 0</code>。范围 0–100，默认 50。
+- 检查 DLL 旁的 AimAssistScale.log。0.3.0 成功安装五处修改后会打印 <code>installed all five gun aim-assist detours</code>。DLL 实际应用 0% 会打印 <code>applied 0% gun aim-assist strength</code>。Northstar 主日志出现滑条注册，只确认脚本 Mod 已加载。
 - 0% 会去掉开镜拉枪、目标减速和旋转跟踪，同时保留扫过目标时的正常满杆转向加速。建议用手柄、同一把枪和同一目标对比 0 / 50 / 100%，并分别观察开镜和满杆扫过目标。近战辅助独立于本滑条。
 
 ### 排错、卸载与回退
@@ -34,10 +34,10 @@ AimAssistScale 0.2.3 是候选版。安装器已通过离线安装与升级测�
 
 ## English
 
-1. From the same release, download **AimAssistScale-Installer.exe** and **AimAssistScale-0.2.3.zip**. Put both files next to Titanfall2.exe and leave the ZIP intact. Close the game and NorthstarLauncher. [Download](https://github.com/ht1580/titanfall2-aim-assist-scale/releases/tag/v0.2.3)
+1. From the same release, download **AimAssistScale-Installer.exe** and **AimAssistScale-0.3.0.zip**. Put both files next to Titanfall2.exe and leave the ZIP intact. Close the game and NorthstarLauncher. [Download](https://github.com/ht1580/titanfall2-aim-assist-scale/releases/tag/v0.3.0)
 2. Open the unsigned installer and accept the Windows UAC prompt. It reads Steam's local Titanfall 2 launch options and suggests the profile indicated by -profile or the R2Northstar default. If you use EA, launch through a wrapper, switch Windows users at the UAC prompt, or use a different profile from the suggestion, choose the profile that actually launches.
 3. Review the selected Northstar.dll, its file version and SHA-256, and the two destination paths. The tool checks for the v3 interface markers, verifies the shipped ZIP and game client hash, then installs both components after you type **Y**. Previous loose copies are backed up under the selected profile's AimAssistScale-backups. If an existing packaged copy is found, move it outside packages or update it manually using the loader guide.
-4. Enable the companion mod in the Mods menu if it was previously disabled. Query or set the value with <code>aimassist_strength_pct</code>, for example <code>aimassist_strength_pct 0</code>. In AimAssistScale.log beside the DLL, look for <code>installed all four gun aim-assist detours</code> and <code>applied 0% gun aim-assist strength</code>.
+4. Enable the companion mod in the Mods menu if it was previously disabled. Query or set the value with <code>aimassist_strength_pct</code>, for example <code>aimassist_strength_pct 0</code>. In AimAssistScale.log beside the DLL, look for <code>installed all five gun aim-assist detours</code> and <code>applied 0% gun aim-assist strength</code>.
 5. Compare 0 / 50 / 100% with a controller. At 0%, a target no longer suppresses normal full-stick acceleration. For troubleshooting, provide AimAssistScale.log, launcher version, profile and reproduction steps. Close the game before uninstalling or restoring the prior files from the backup path shown by the installer.
 
 For manual installation, supported versions and launch flags, see the [usage guide](USAGE.md) and the [four loader guides](LOADERS.md). Installer and native plugin verification is offline.

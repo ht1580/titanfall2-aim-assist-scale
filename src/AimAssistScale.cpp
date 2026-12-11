@@ -12,14 +12,26 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <cmath>
+#include <string>
+#include <io.h>
 #include <vector>
 
 #pragma comment(lib, "bcrypt.lib")
 
 namespace
 {
-constexpr char kVersion[] = "0.2.3";
-constexpr char kCvar[] = "aimassist_strength_pct";
+#ifdef AIMASSIST_PERSONAL
+constexpr char kVersion[] = "0.3.0+local.1";
+#else
+constexpr char kVersion[] = "0.3.0";
+#endif
+enum Setting { Mode, General, Friction, Rotation, Ads, Turn, Count };
+using Settings = std::array<float, Count>;
+using Variables = std::array<const void*, Count>;
+constexpr std::array<const char*, Count> kCvars{
+    "aimassist_mode", "aimassist_strength_pct", "aimassist_friction_pct",
+    "aimassist_rotation_pct", "aimassist_ads_pct", "aimassist_turn_suppression_pct"};
 constexpr std::array<unsigned char, 32> kClientSha256{
     0x00, 0x2b, 0x36, 0x48, 0x7f, 0xec, 0x7c, 0x98, 0x88, 0x29, 0x29, 0xfb, 0xcc, 0xdb, 0x50, 0x6d,
     0x01, 0x46, 0xbb, 0xf3, 0x27, 0x0c, 0xbb, 0x96, 0x4a, 0x4d, 0x21, 0xc5, 0xed, 0xf7, 0xee, 0xbc};
@@ -51,13 +63,15 @@ struct Site
     std::uintptr_t* continuation;
 };
 
-const std::array<Site, 4> kSites{{
+const std::array<Site, 5> kSites{{
     {0x9B530, 1, 8, {0xcc, 0x41, 0x0f, 0x28, 0xf3, 0x48, 0x8d, 0x55, 0x80, 0x48, 0x8d, 0x4c, 0x24, 0x30, 0x41, 0x0f},
      AdsHook, &g_adsContinue},
     {0x999C0, 4, 8, {0x44, 0x0f, 0x59, 0xc8, 0x41, 0x0f, 0x28, 0xc5, 0x41, 0x0f, 0x28, 0xcb, 0xf3, 0x41, 0x0f, 0x59},
      FrictionHook, &g_frictionContinue},
     {0x99A80, 4, 11, {0x89, 0x44, 0x24, 0x40, 0x44, 0x0f, 0xb6, 0xce, 0xf3, 0x44, 0x0f, 0x11, 0x54, 0x24, 0x38, 0xf3},
      AccelerationGateHook, &g_accelerationGateContinue},
+    {0x99AB0, 0, 5, {0x48, 0x85, 0xff, 0x74, 0x35, 0x48, 0x8b, 0xcf, 0xe8, 0x43, 0x80, 0x01, 0x00, 0x48, 0x8b, 0xf0},
+     AccelerationOutputHook, &g_accelerationOutputContinue},
     {0x99BC0, 6, 9, {0x10, 0x8d, 0xcc, 0x00, 0x00, 0x00, 0xf3, 0x0f, 0x58, 0x06, 0xf3, 0x0f, 0x58, 0x4e, 0x04, 0xf3},
      RotationHook, &g_rotationContinue},
 }};
@@ -67,11 +81,28 @@ std::atomic<HMODULE> clientModule;
 std::atomic<HMODULE> vstdlibModule;
 HMODULE cvarFactoryModule;
 void* cvarInterface;
-const void* strengthConVar;
-ConVarSetFloat strengthConVarSetter;
-bool checkedNativeBounds;
+Variables variables{};
+ConVarSetFloat settingSetter;
+Settings lastSaved;
+std::wstring settingsPath;
+ULONGLONG nextSaveAttempt;
+bool settingsReady;
 bool started, attempted, installed, pinned;
 unsigned retryFrames;
+
+std::wstring PluginFilePath(const wchar_t* filename)
+{
+    wchar_t path[32768]{};
+    const DWORD length = GetModuleFileNameW(selfModule, path, static_cast<DWORD>(std::size(path)));
+    if (!length || length >= std::size(path))
+        return {};
+    const auto* tail = wcsrchr(path, L'\\');
+    if (!tail)
+        return {};
+    std::wstring result(path, static_cast<size_t>(tail - path + 1));
+    result.append(filename);
+    return result;
+}
 
 void Log(const char* message)
 {
@@ -79,15 +110,9 @@ void Log(const char* message)
     std::snprintf(line, sizeof(line), "[AimAssistScale %s] %s\n", kVersion, message);
     OutputDebugStringA(line);
 
-    wchar_t path[32768]{};
-    const DWORD length = GetModuleFileNameW(selfModule, path, static_cast<DWORD>(std::size(path)));
-    if (!length || length >= std::size(path))
-        return;
-    auto* tail = wcsrchr(path, L'\\');
-    if (!tail || wcscpy_s(tail + 1, std::size(path) - static_cast<size_t>(tail + 1 - path), L"AimAssistScale.log"))
-        return;
+    const auto path = PluginFilePath(L"AimAssistScale.log");
     FILE* log = nullptr;
-    if (!_wfopen_s(&log, path, L"ab"))
+    if (!path.empty() && !_wfopen_s(&log, path.c_str(), L"ab"))
     {
         std::fputs(line, log);
         std::fclose(log);
@@ -166,19 +191,37 @@ float ConVarPercentage(const void* var)
     return value;
 }
 
-ConVarSetFloat EnableNativeBounds(HMODULE engine, const void* variable)
+float SettingMaximum(const size_t slot)
+{
+    if (slot == Mode)
+        return 1.0f;
+    return slot == Turn ? 100.0f : kMaxPercentage;
+}
+
+float ValidateSetting(const size_t slot, const float value)
+{
+    if (slot == Mode)
+        return value == 1.0f ? 1.0f : 0.0f;
+    return std::min(ClampPercentage(value), SettingMaximum(slot));
+}
+
+ConVarSetFloat EnableNativeBounds(HMODULE engine)
 {
     if (!VerifyModuleHash(engine, kEngineSha256))
         return nullptr;
 
     const auto base = reinterpret_cast<std::uintptr_t>(engine);
-    const auto* bytes = static_cast<const unsigned char*>(variable);
-    std::uintptr_t table;
-    const void* parent;
-    std::memcpy(&table, bytes, sizeof(table));
-    std::memcpy(&parent, bytes + 0x38, sizeof(parent));
-    if (table != base + kConVarTable || parent != variable)
-        return nullptr;
+    const auto table = base + kConVarTable;
+    for (const auto* variable : variables)
+    {
+        const auto* bytes = static_cast<const unsigned char*>(variable);
+        std::uintptr_t actualTable;
+        const void* parent;
+        std::memcpy(&actualTable, bytes, sizeof(actualTable));
+        std::memcpy(&parent, bytes + 0x38, sizeof(parent));
+        if (actualTable != table || parent != variable)
+            return nullptr;
+    }
 
     std::uintptr_t setter, clamp;
     std::memcpy(&setter, reinterpret_cast<const void*>(table + 13 * sizeof(setter)), sizeof(setter));
@@ -186,8 +229,68 @@ ConVarSetFloat EnableNativeBounds(HMODULE engine, const void* variable)
     if (setter != base + kConVarSetFloat || clamp != base + kConVarClamp)
         return nullptr;
 
-    SetNativePercentageBounds(const_cast<void*>(variable));
+    for (size_t i = 0; i < variables.size(); ++i)
+        SetNativePercentageBounds(const_cast<void*>(variables[i]), SettingMaximum(i));
     return reinterpret_cast<ConVarSetFloat>(setter);
+}
+
+Settings ReadSettings()
+{
+    Settings current{};
+    for (size_t i = 0; i < current.size(); ++i)
+    {
+        const auto raw = ConVarPercentage(variables[i]);
+        current[i] = ValidateSetting(i, raw);
+        if (settingSetter && raw != current[i])
+            settingSetter(const_cast<void*>(variables[i]), current[i]);
+    }
+    return current;
+}
+
+bool RestoreSettings()
+{
+    FILE* file = nullptr;
+    if (!settingSetter || settingsPath.empty() || _wfopen_s(&file, settingsPath.c_str(), L"rb"))
+        return false;
+    Settings saved{};
+    char trailing;
+    const int count = fscanf_s(file, "aimscale-v1 %f %f %f %f %f %f %c",
+                               &saved[Mode], &saved[General], &saved[Friction], &saved[Rotation],
+                               &saved[Ads], &saved[Turn], &trailing, 1u);
+    std::fclose(file);
+    if (count != Count || !std::all_of(saved.begin(), saved.end(), [](float f) { return std::isfinite(f); }))
+        return false;
+    for (size_t i = 0; i < saved.size(); ++i)
+        settingSetter(const_cast<void*>(variables[i]), ValidateSetting(i, saved[i]));
+    return true;
+}
+
+void SaveChangedSettings(const Settings& current)
+{
+    if (settingsPath.empty() || current == lastSaved || GetTickCount64() < nextSaveAttempt)
+        return;
+
+    const auto temp = settingsPath + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
+    FILE* file = nullptr;
+    if (!_wfopen_s(&file, temp.c_str(), L"wb"))
+    {
+        const bool written = std::fprintf(file, "aimscale-v1\n%.9g %.9g %.9g %.9g %.9g %.9g\n",
+                                          current[Mode], current[General], current[Friction],
+                                          current[Rotation], current[Ads], current[Turn]) > 0 &&
+                             std::fflush(file) == 0 && _commit(_fileno(file)) == 0;
+        const bool closed = std::fclose(file) == 0;
+        if (written && closed && MoveFileExW(temp.c_str(), settingsPath.c_str(),
+                                            MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        {
+            lastSaved = current;
+            nextSaveAttempt = 0;
+            return;
+        }
+        DeleteFileW(temp.c_str());
+    }
+    if (!nextSaveAttempt)
+        Log("could not save AimAssistScale.settings; will retry");
+    nextSaveAttempt = GetTickCount64() + 2000;
 }
 
 unsigned char* AllocateRelayPage(std::uintptr_t base, const SYSTEM_INFO& system)
@@ -404,6 +507,7 @@ bool Install(HMODULE client)
         }
     }
     g_adsSkip = base + 0x9B65B;
+    g_accelerationNoPlayer = base + 0x99AEA;
 
     DWORD oldProtection;
     if (!VirtualProtect(relay, system.dwPageSize, PAGE_EXECUTE_READ, &oldProtection) ||
@@ -468,7 +572,7 @@ bool Install(HMODULE client)
                        : "rollback could not be confirmed; relay retained and scale locked at 100%");
         return false;
     }
-    Log("validated client SHA-256 and installed all four gun aim-assist detours");
+    Log("validated client SHA-256 and installed all five gun aim-assist detours");
     return true;
 }
 
@@ -525,7 +629,7 @@ public:
     {
         if (!started)
             return;
-        if (!strengthConVar)
+        if (!settingsReady)
         {
             if (retryFrames)
             {
@@ -544,46 +648,52 @@ public:
             }
             if (!cvarInterface)
                 return;
-            strengthConVar = FindVar(cvarInterface, kCvar);
-            if (!strengthConVar)
+            for (size_t i = 0; i < kCvars.size(); ++i)
+                variables[i] = FindVar(cvarInterface, kCvars[i]);
+            if (std::find(variables.begin(), variables.end(), nullptr) != variables.end())
             {
                 retryFrames = 119;
                 return;
             }
+            const auto engine = GetModuleHandleW(L"engine.dll");
+            if (!engine)
+                return;
+            settingSetter = EnableNativeBounds(engine);
+            settingsPath = PluginFilePath(L"AimAssistScale.settings");
+            if (RestoreSettings())
+                Log("saved controller settings restored");
+            lastSaved = ReadSettings();
+            settingsReady = true;
+            Log(settingSetter ? "enforced native ConVar bounds for all settings"
+                              : "native ConVar limits unavailable; calculation limits remain active");
         }
 
-        if (!checkedNativeBounds)
-        {
-            if (const auto engine = GetModuleHandleW(L"engine.dll"))
-            {
-                checkedNativeBounds = true;
-                strengthConVarSetter = EnableNativeBounds(engine, strengthConVar);
-                Log(strengthConVarSetter ? "enforced native ConVar range 0-100"
-                                         : "native ConVar range unavailable; calculated strength remains capped at 100%");
-            }
-        }
+        const auto settings = ReadSettings();
+        SaveChangedSettings(settings);
+        const bool detail = settings[Mode] == 1.0f;
+        const float friction = StrengthFromPercentage(settings[detail ? Friction : General]);
+        const float rotation = StrengthFromPercentage(settings[detail ? Rotation : General]);
+        const float ads = StrengthFromPercentage(settings[detail ? Ads : General]);
+        const float turn = std::min(1.0f, StrengthFromPercentage(settings[detail ? Turn : General]));
 
-        const float percent = ConVarPercentage(strengthConVar);
-        const float clamped = ClampPercentage(percent);
-        if (strengthConVarSetter && clamped != percent)
-            strengthConVarSetter(const_cast<void*>(strengthConVar), clamped);
-
-        const float scale = StrengthFromPercentage(clamped);
         const auto client = clientModule.load();
-        if (!attempted && client && scale != 1.0f)
+        if (!attempted && client && (friction != 1.0f || rotation != 1.0f || ads != 1.0f || turn != 1.0f))
         {
             attempted = true;
             installed = Install(client);
         }
         if (installed)
         {
-            const float previous = g_strength.load(std::memory_order_relaxed);
-            if (scale != previous)
-            {
-                g_strength.store(scale, std::memory_order_relaxed);
-                if (scale == 0.0f)
-                    Log("applied 0% gun aim-assist strength");
-            }
+            const bool wasZero = g_strength.load(std::memory_order_relaxed) == 0.0f &&
+                                 g_rotationStrength.load(std::memory_order_relaxed) == 0.0f &&
+                                 g_adsStrength.load(std::memory_order_relaxed) == 0.0f &&
+                                 g_turnSuppression.load(std::memory_order_relaxed) == 0.0f;
+            g_strength.store(friction, std::memory_order_relaxed);
+            g_rotationStrength.store(rotation, std::memory_order_relaxed);
+            g_adsStrength.store(ads, std::memory_order_relaxed);
+            g_turnSuppression.store(turn, std::memory_order_relaxed);
+            if (!wasZero && friction == 0.0f && rotation == 0.0f && ads == 0.0f && turn == 0.0f)
+                Log("applied 0% gun aim-assist strength");
         }
     }
 };

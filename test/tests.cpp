@@ -58,8 +58,11 @@ int main()
     for (const float scale : {0.0f, .25f, .5f, .8f, 1.0f})
     {
         g_strength.store(scale);
-        Check(TestAccelerationGate(1) == (scale != 0.0f ? 1u : 0u),
-              "zero clears the target-dependent turn acceleration gate");
+        g_adsStrength.store(scale);
+        g_rotationStrength.store(scale);
+        g_turnSuppression.store(scale);
+        Check(TestAccelerationGate(1) == (scale == 1.0f ? 1u : 0u),
+              "partial suppression leaves the ramp available for output scaling");
         Check(TestAccelerationGate(0) == 0, "no target preserves turn acceleration");
         for (const float outer : {12.28f, 24.56f, 44.0f})
         {
@@ -91,11 +94,11 @@ int main()
     g_strength.store(1);
     const float gain = std::bit_cast<float>(0x80000000u);
     Check(std::bit_cast<unsigned>(TestFriction(gain)) == 0x80000000u, "100 percent preserves negative zero");
-    g_strength.store(0);
+    g_rotationStrength.store(0);
     float axes[] = {gain, gain};
     const float added[] = {1, 2};
     TestRotation(axes, added);
     Check(std::bit_cast<unsigned>(axes[0]) == 0x80000000u, "0 percent skips pitch addition");
     Check(std::bit_cast<unsigned>(axes[1]) == 0x80000000u, "0 percent skips yaw addition");
-    std::puts("PASS: scalar normalization, all four actual stubs, ADS model, endpoint bit patterns");
+    std::puts("PASS: scalar normalization, entry stubs, ADS model, endpoint bit patterns");
 }
