@@ -24,9 +24,9 @@
 namespace
 {
 #ifdef AIMASSIST_PERSONAL
-constexpr char kVersion[] = "0.3.2+local.1";
+constexpr char kVersion[] = "0.3.3+local.1";
 #else
-constexpr char kVersion[] = "0.3.2";
+constexpr char kVersion[] = "0.3.3";
 #endif
 enum Setting { Mode, General, Friction, Rotation, Ads, Turn, Count };
 using Settings = std::array<float, Count>;
@@ -675,10 +675,12 @@ public:
         const auto settings = ReadSettings();
         SaveChangedSettings(settings);
         const bool detail = settings[Mode] == 1.0f;
-        const float friction = StrengthFromPercentage(settings[detail ? Friction : General]);
-        const float rotation = detail ? StrengthFromPercentage(settings[Rotation]) : friction;
-        const float ads = detail ? StrengthFromPercentage(settings[Ads]) : friction;
-        const float turn = std::min(1.0f, detail ? StrengthFromPercentage(settings[Turn]) : friction);
+        // ReadSettings has already validated every percentage.
+        const auto fromValidated = [](float percent) { return percent / 100.0f; };
+        const float friction = fromValidated(settings[detail ? Friction : General]);
+        const float rotation = detail ? fromValidated(settings[Rotation]) : friction;
+        const float ads = detail ? fromValidated(settings[Ads]) : friction;
+        const float turn = std::min(1.0f, detail ? fromValidated(settings[Turn]) : friction);
 
         const auto client = clientModule.load();
         if (!attempted && client && (friction != 1.0f || rotation != 1.0f || ads != 1.0f || turn != 1.0f))

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3
+
+- Scale percentages after existing settings validation, omitting redundant validation each frame.
+- The 100% limit, effects, menu, JSON settings and loader support are unchanged.
+
 ## 0.3.2
 
 - Reuses the normalized General multiplier across effects and checks the previous zero state only when the next strength is zero.

@@ -4,7 +4,7 @@
 
 ## 安装
 
-关闭游戏。将 0.3.2 ZIP 中的插件和伴随 mod 安装到同一个 profile。升级时留一份生效版本，避免散装目录和整包目录同时加载。参考 [四种加载器的说明](LOADERS.md) 或使用 [Windows 安装器](INSTALLER.md)。
+关闭游戏。将 0.3.3 ZIP 中的插件和伴随 mod 安装到同一个 profile。升级时留一份生效版本，避免散装目录和整包目录同时加载。参考 [四种加载器的说明](LOADERS.md) 或使用 [Windows 安装器](INSTALLER.md)。
 
 ## 设置
 

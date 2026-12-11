@@ -6,7 +6,7 @@
 
 1. 对照 [NorthStarCN 官网](https://northstar.cool/) 确认核心为 v1.18.0，且加载的核心支持 <code>PluginId001</code> 和 <code>PluginCallbacks001</code>。退出游戏。在要使用的 profile 下分别复制 <code>plugins/AimAssistScale.dll</code> 和 <code>mods/AimAssistScale/</code> 到同名目录，在 Mods 菜单启用 AimAssistScale。
 2. 本机官服 profile 示例 <code>-northstar -vanilla -profile=R2Vanilla</code>。北服示例 <code>-northstar -profile=R2Northstar</code>。如果用 NorthstarLauncher.exe，仍需指定实际 profile 和模式。当前本机代理先找 <code>&lt;profile&gt;/Northstar.dll</code>，再找根目录。使用 R2ProwlerQA 或 R2Replacement 时，先核对它实际选中的核心。
-3. 旧 <code>northstar official</code> 1.12.6 及本机 R2Replacement 附带的 1.16.10 都使用 <code>initializePlugin</code>。其历史官服配置使用 <code>-norestrictservercommands</code>，北服保留各自的普通 profile 启动方式。AimAssistScale 0.3.2 在这两份旧核心上不会启动，滑条单独放进去也不会改变枪械辅助。
+3. 旧 <code>northstar official</code> 1.12.6 及本机 R2Replacement 附带的 1.16.10 都使用 <code>initializePlugin</code>。其历史官服配置使用 <code>-norestrictservercommands</code>，北服保留各自的普通 profile 启动方式。AimAssistScale 0.3.3 在这两份旧核心上不会启动，滑条单独放进去也不会改变枪械辅助。
 
 输入 `aimassist_menu` 打开独立菜单，或用 `aimassist_strength_pct 50` 设定 General 的总体强度。其他指令与菜单说明见[用法](../USAGE.md)。
 
@@ -16,7 +16,7 @@
 
 1. Check the core against [NorthStarCN's site](https://northstar.cool/). Use v1.18.0 with <code>PluginId001</code> and <code>PluginCallbacks001</code>. Close the game. Place <code>plugins/AimAssistScale.dll</code> and <code>mods/AimAssistScale/</code> into the matching directories under the intended profile, then enable AimAssistScale in Mods.
 2. For this local official-server setup, use <code>-northstar -vanilla -profile=R2Vanilla</code>. For community servers, use <code>-northstar -profile=R2Northstar</code>. Select the actual profile and mode if using NorthstarLauncher.exe. The checked proxy tries <code>&lt;profile&gt;/Northstar.dll</code> before the root. Check which core that resolves when using R2ProwlerQA or R2Replacement.
-3. The local <code>northstar official</code> 1.12.6 and the 1.16.10 binary set stored under R2Replacement use <code>initializePlugin</code>. Their historical official-server configurations use <code>-norestrictservercommands</code>, while standard profiles are used for community servers. These older cores cannot start AimAssistScale 0.3.2. The slider component alone cannot scale gun assist.
+3. The local <code>northstar official</code> 1.12.6 and the 1.16.10 binary set stored under R2Replacement use <code>initializePlugin</code>. Their historical official-server configurations use <code>-norestrictservercommands</code>, while standard profiles are used for community servers. These older cores cannot start AimAssistScale 0.3.3. The slider component alone cannot scale gun assist.
 
 Open the standalone menu with `aimassist_menu`, or set General with `aimassist_strength_pct 50`. [Other commands and settings](../USAGE.md)
 
