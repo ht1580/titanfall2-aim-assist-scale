@@ -20,5 +20,7 @@ build\AimAssistScaleTests.exe
 if errorlevel 1 exit /b 1
 cl /nologo /std:c++20 /W4 /WX /MT /LD /Fobuild\mock_vstdlib.obj /Febuild\MockVstdlib.dll test\mock_vstdlib.cpp
 if errorlevel 1 exit /b 1
+py -3 test\ui_contract.py
+if errorlevel 1 exit /b 1
 py -3 test\simulate_loader.py build\AimAssistScale.dll
 exit /b %errorlevel%

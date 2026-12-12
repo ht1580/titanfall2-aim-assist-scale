@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5
+
+- Fix a startup UI compile error by checking whether the active menu is a dialog.
+- Accept both bare menu/reset commands and calls with an argument array.
+- Check menu call signatures and the packaged UI script offline. In-game verification remains pending.
+
 ## 0.3.4
 
 - Reuse validated controller settings and publish the four output values only on installation or a change in effective strength.

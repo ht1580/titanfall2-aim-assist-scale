@@ -39,9 +39,9 @@ void function AimAssistScale_InitSettings()
     AddMenuFooterOption( file.menu, BUTTON_B, "#B_BUTTON_BACK", "#BACK" )
 }
 
-void function AimAssistScale_OpenSettings( array<string> args )
+void function AimAssistScale_OpenSettings( array<string> args = [] )
 {
-    if ( file.menu == null || IsDialogActive() )
+    if ( file.menu == null || IsDialog( GetActiveMenu() ) )
     {
         printt( "[AimAssistScale] Close the active dialog and try aimassist_menu again." )
         return
@@ -109,7 +109,7 @@ void function AimAssistScale_Apply( var button )
             }
             values[i] = value
         }
-        catch ( ex )
+        catch ( _ex )
         {
             AimAssistScale_Status( "Enter a numeric percentage in each edited field." )
             return
@@ -124,7 +124,7 @@ void function AimAssistScale_Apply( var button )
     AimAssistScale_Status( "Applied. Settings save automatically." )
 }
 
-void function AimAssistScale_ResetSettings( array<string> args )
+void function AimAssistScale_ResetSettings( array<string> args = [] )
 {
     SetConVarInt( "aimassist_mode", 0 )
     foreach ( string name in file.settings )

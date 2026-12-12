@@ -4,7 +4,7 @@
 
 ## 中文
 
-1. 确认使用 [Ion v1.31.15 Patch 1](https://github.com/r2ion/Ion/releases/tag/v1.31.15_1)。关闭游戏。将正式版 ZIP 解压为 <code>&lt;游戏目录&gt;/R2Northstar/packages/ht1580-AimAssistScale-0.3.4/</code>，该目录内应直接看到 <code>plugins/</code> 和 <code>mods/</code>。在 Mods 中启用 AimAssistScale。Ion 仍扫描旧的 profile <code>plugins/</code> 和 <code>mods/</code>，已有拆开放置的 0.1.0 时先移走旧副本。
+1. 确认使用 [Ion v1.31.15 Patch 1](https://github.com/r2ion/Ion/releases/tag/v1.31.15_1)。关闭游戏。将正式版 ZIP 解压为 <code>&lt;游戏目录&gt;/R2Northstar/packages/ht1580-AimAssistScale-0.3.5/</code>，该目录内应直接看到 <code>plugins/</code> 和 <code>mods/</code>。在 Mods 中启用 AimAssistScale。Ion 仍扫描旧的 profile <code>plugins/</code> 和 <code>mods/</code>，已有拆开放置的 0.1.0 时先移走旧副本。
 2. Steam/EA 两种服务器都可使用同一组参数 <code>-northstar -profile=R2Northstar</code>。官服在主菜单选择原版多人匹配，北服从 Ion 的 Server Browser 进入。Ion 的连接路径会切换兼容模式，无需追加 <code>-vanilla</code>。
 
 使用 `aimassist_menu` 打开独立菜单。DLL 日志位于包内的 `plugins/`。其他指令见[设置说明](../USAGE.md)。
@@ -13,7 +13,7 @@
 
 ## English
 
-1. Confirm your [Ion v1.31.15 Patch 1 installation](https://github.com/r2ion/Ion/releases/tag/v1.31.15_1). Close the game. Unpack the release ZIP into <code>&lt;game&gt;/R2Northstar/packages/ht1580-AimAssistScale-0.3.4/</code> with <code>plugins/</code> and <code>mods/</code> directly inside it. Enable AimAssistScale in Mods. Ion can also scan loose <code>plugins/</code> and <code>mods/</code> directories. Remove any previous loose copy of 0.1.0 when upgrading.
+1. Confirm your [Ion v1.31.15 Patch 1 installation](https://github.com/r2ion/Ion/releases/tag/v1.31.15_1). Close the game. Unpack the release ZIP into <code>&lt;game&gt;/R2Northstar/packages/ht1580-AimAssistScale-0.3.5/</code> with <code>plugins/</code> and <code>mods/</code> directly inside it. Enable AimAssistScale in Mods. Ion can also scan loose <code>plugins/</code> and <code>mods/</code> directories. Remove any previous loose copy of 0.1.0 when upgrading.
 2. Both modes can use Steam/EA launch options <code>-northstar -profile=R2Northstar</code>. Select original multiplayer matchmaking for official servers or use Ion's Server Browser for community servers. Ion switches compatibility modes as you connect, so omit <code>-vanilla</code>.
 
 Open the standalone menu with `aimassist_menu`. The log is under the package’s `plugins/` directory. [Command reference](../USAGE.md)

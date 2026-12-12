@@ -11,7 +11,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.4"
+VERSION = "0.3.5"
 GAME_SHA = "002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc"
 SITES = (
     (0x9B530, 1, 8, 0x9B539),
@@ -142,6 +142,7 @@ def check_package(archive_path, binary):
         assert all(v["Flags"] == 0x01000000 for v in convars.values())
         assert {c["Name"] for c in mod["ConCommands"]} == {"aimassist_menu", "aimassist_reset"}
         script = archive.read("mods/AimAssistScale/mod/scripts/vscripts/ui/aimassist_scale_settings.nut").decode()
+        assert script.encode() == (ROOT / "mod/mod/scripts/vscripts/ui/aimassist_scale_settings.nut").read_bytes()
         assert "AIMASSIST_SCALE_MAX_PCT = 100.0" in script and "AddMenu(" in script
         assert all(name in script for name in convars)
     print(f"PASS: manifest, BOM, menu metadata, CRCs and exact payload ({file_sha(archive_path.read_bytes())})")
