@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.6
+
+- Defer menu navigation to the next UI frame to avoid a crash while the game clears old footer callbacks.
+- Add Chinese and English labels, a centered dark panel, paired mode buttons and one native back footer.
+- Only show and apply the active mode's strength fields. Saved values in the other mode are retained.
+- Keep default strength, bounds and calculations unchanged. The new layout has offline coverage and still needs in-game verification.
+
 ## 0.3.5
 
 - Fix a startup UI compile error by checking whether the active menu is a dialog.

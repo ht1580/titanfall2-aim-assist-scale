@@ -25,7 +25,7 @@ namespace
 #ifdef AIMASSIST_PERSONAL
 constexpr char kVersion[] = "0.3.3+local.1";
 #else
-constexpr char kVersion[] = "0.3.5";
+constexpr char kVersion[] = "0.3.6";
 #endif
 using namespace controller;
 using Variables = std::array<const void*, Count>;

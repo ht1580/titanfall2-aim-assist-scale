@@ -50,6 +50,26 @@ def check(mod):
         callback = re.escape(command["Function"])
         if not re.search(rf"\bvoid\s+function\s+{callback}\s*\(\s*array<string>\s+\w+\s*=\s*\[\s*\]\s*\)", source):
             errors.append(f"{command['Name']} must accept a bare command and an argument array")
+    # Direct menu navigation from a console callback can crash footer cleanup.
+    for command in commands:
+        if not command["Name"].endswith("_menu"):
+            continue
+        entry = re.escape(command["Function"])
+        callback = re.search(rf"void function {entry}\([^\n]*\)\s*\{{(.*?)\n\}}", source, re.S)
+        handoff = callback and re.search(r"thread\s+(\w+)\(\)", callback[1])
+        if not handoff or "AdvanceMenu(" in callback[1]:
+            errors.append("Menu commands must defer navigation")
+        elif not re.search(rf"void function {handoff[1]}\(\)\s*\{{\s*WaitFrame\(\)", source):
+            errors.append("The menu thread must yield before changing menus")
+    if "RHud_SetText(" in source or "RuiSetString(" in source:
+        errors.append("Use only the label text layer for settings buttons")
+    layout = next((mod / "mod/resource/ui/menus").glob("*.menu")).read_text(encoding="utf-8")
+    if '"BackButton"' in layout or '"FooterButtons"' not in layout:
+        errors.append("Use the single stock back footer")
+    if '"LanguageButton"' not in layout or '"paintbackground" "1"' not in layout:
+        errors.append("Missing language switch or background")
+    if "IsActiveField(" not in source or "Hud_SetEnabled(" not in source:
+        errors.append("Inactive fields must be excluded from editing")
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"PASS: {data['Name']} UI menu calls and {len(commands)} command callbacks")

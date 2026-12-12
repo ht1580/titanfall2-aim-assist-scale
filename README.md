@@ -1,4 +1,4 @@
-# AimAssistScale 0.3.5
+# AimAssistScale 0.3.6
 
 **正式版 · 游戏内效果待验证 / Official release · In-game verification pending**
 
@@ -6,11 +6,15 @@ AimAssistScale 为 PC 版《泰坦陨落 2》提供手柄枪械辅瞄设置。�
 
 同一个 x64 DLL 面向 v3 插件接口。安装前请按 [加载器总览](docs/LOADERS.md) 核对 NSEN、VanillaPlus、Ion 或 NSCN 的目录与启动方式。[Windows 自动安装](docs/INSTALLER.md)
 
-升级 0.3.5 时请同步更新伴随 mod。启动时若在 aimassist_scale_settings.nut 看到参数数量错误，请确认当前 profile 加载了新版脚本，并检查有无旧版副本。
+0.3.6 将菜单打开操作延迟到下一帧，处理从控制台切换菜单时发生的崩溃。升级时同步替换脚本和菜单资源。点右上角 **ZH / 中文** 切换语言。蓝色下划线标记当前模式。只保存当前显示的强度，**两组清零** 会清除两个模式的强度。
+
+[AA Meter 手柄辅瞄测量工具与用法](https://github.com/ht1580/titanfall2-aim-assist-meter#readme) 可单独下载，用于对照测量。
 
 ## English
 
 AimAssistScale provides live gun-controller aim-assist settings for Titanfall 2 on PC. Open the standalone menu with `aimassist_menu`. General uses one overall percentage. Detail exposes slowdown, rotational tracking, ADS pull, and full-stick turn suppression separately. The official release accepts 0–100%, with General set to 50% by default. [Usage and troubleshooting](docs/USAGE.md)
+
+Use **ZH / 中文** or **English** to change the menu language. The cyan underline marks the active mode. Apply saves only the visible strengths. **Zero both modes** clears both sets. Update the script and the menu resource together.
 
 The x64 plugin uses the Northstar v3 ABI. Follow the [loader overview](docs/LOADERS.md) to pick installation instructions for NSEN, VanillaPlus, Ion, or NSCN. [Windows installer](docs/INSTALLER.md)
 
