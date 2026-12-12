@@ -61,6 +61,15 @@ def check(mod):
             errors.append("Menu commands must defer navigation")
         elif not re.search(rf"void function {handoff[1]}\(\)\s*\{{\s*WaitFrame\(\)", source):
             errors.append("The menu thread must yield before changing menus")
+    hide = source.index('ClientCommand( "hideconsole" )')
+    nav = source.index("AdvanceMenu(", hide)
+    after_hide = source[hide:nav]
+    if not ("WaitFrame()" in after_hide and "GetActiveMenu()" in after_hide and
+            after_hide.index("WaitFrame()") < after_hide.index("GetActiveMenu()") and
+            "active != previous" in after_hide and "IsDialog( active )" in after_hide):
+        errors.append("Recheck menu and dialogs after console closes on a separate frame")
+    if source.count("AdvanceMenu(") != 1 or "file.openPending = false" not in after_hide:
+        errors.append("Single deferred navigation with pending flag required")
     if "RHud_SetText(" in source or "RuiSetString(" in source:
         errors.append("Use only the label text layer for settings buttons")
     layout = next((mod / "mod/resource/ui/menus").glob("*.menu")).read_text(encoding="utf-8")

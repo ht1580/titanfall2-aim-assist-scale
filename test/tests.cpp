@@ -79,8 +79,27 @@ void CheckLiveSettings()
           "every Detail field is corrected to 100 even with stock output");
 }
 
+void CheckStartupSettings()
+{
+    using namespace controller;
+    Settings disk{0, 50, 50, 50, 0, 50};
+    Settings live = kDefaults;
+    live[General] = 100;
+    const auto merged = MergeStartup(live, disk);
+    Check(merged[General] == 100 && merged[Ads] == 0, "startup command wins per field");
+    Check(ResolveEffects(merged) == Effects{1, 1, 1, 1}, "100 stays original despite saved detail");
+    Check(MergeStartup(kDefaults, merged) == merged, "100 restores next launch");
+    Check(MergeStartup(kDefaults, disk) == disk, "saved fields restored from defaults");
+    live[Mode] = 1;
+    live[Rotation] = 0;
+    Check(ResolveEffects(MergeStartup(live, disk)) == Effects{.5f, 0, 0, .5f}, "early detail wins");
+    live[General] = 999;
+    Check(MergeStartup(live, disk)[General] == ValidateSetting(General, 999), "edition bounds");
+}
+
 int main()
 {
+    CheckStartupSettings();
     CheckLiveSettings();
     CheckConVarBounds();
     Check(StrengthFromPercentage(-20) == 0, "clamp low");

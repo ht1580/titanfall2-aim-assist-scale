@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.7
+
+- Separate console dismissal and menu navigation across frames. Cancel stale opens if a dialog appears or the active menu changes.
+- Preserve non-default live values during JSON restore, save the merged result and keep the modes independent.
+- Log startup values, save events and effective multipliers with local timestamps and process IDs.
+- Add startup ordering and menu checks. In-game verification on the affected launcher is pending.
+
 ## 0.3.6
 
 - Defer menu navigation to the next UI frame to avoid a crash while the game clears old footer callbacks.

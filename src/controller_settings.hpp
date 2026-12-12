@@ -28,6 +28,18 @@ inline float ValidateSetting(std::size_t slot, const float value)
     return std::min(ClampPercentage(value), SettingMaximum(slot));
 }
 
+// Must match mod.json. A live non-default can come from an early console
+// command. For a value equal to its default the engine exposes no origin.
+inline constexpr Settings kDefaults{0, 50, 50, 50, 50, 50};
+
+inline Settings MergeStartup(const Settings& live, const Settings& disk)
+{
+    Settings merged{};
+    for (std::size_t i = 0; i < Count; ++i)
+        merged[i] = ValidateSetting(i, live[i] == kDefaults[i] ? disk[i] : live[i]);
+    return merged;
+}
+
 struct Effects
 {
     float friction{}, rotation{}, ads{}, turn{};

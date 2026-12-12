@@ -11,7 +11,7 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.3.6"
+VERSION = "0.3.7"
 GAME_SHA = "002b36487fec7c98882929fbccdb506d0146bbf3270cbb964a4d21c5edf7eebc"
 SITES = (
     (0x9B530, 1, 8, 0x9B539),

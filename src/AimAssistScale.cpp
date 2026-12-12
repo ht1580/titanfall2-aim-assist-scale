@@ -25,7 +25,7 @@ namespace
 #ifdef AIMASSIST_PERSONAL
 constexpr char kVersion[] = "0.3.3+local.1";
 #else
-constexpr char kVersion[] = "0.3.6";
+constexpr char kVersion[] = "0.3.7";
 #endif
 using namespace controller;
 using Variables = std::array<const void*, Count>;
@@ -102,8 +102,13 @@ std::wstring PluginFilePath(const wchar_t* filename)
 
 void Log(const char* message)
 {
-    char line[256]{};
-    std::snprintf(line, sizeof(line), "[AimAssistScale %s] %s\n", kVersion, message);
+    SYSTEMTIME now{};
+    GetLocalTime(&now);
+    char line[640]{};
+    std::snprintf(line, sizeof(line),
+                  "[%04u-%02u-%02u %02u:%02u:%02u.%03u pid=%lu] [AimAssistScale %s] %s\n",
+                  now.wYear, now.wMonth, now.wDay, now.wHour, now.wMinute, now.wSecond,
+                  now.wMilliseconds, GetCurrentProcessId(), kVersion, message);
     OutputDebugStringA(line);
 
     const auto path = PluginFilePath(L"AimAssistScale.log");
@@ -226,6 +231,25 @@ bool RefreshSettings()
         });
 }
 
+void LogSettings(const char* stage, const Settings& v)
+{
+    char text[320]{};
+    std::snprintf(text, sizeof(text),
+                  "%s mode=%.9g general=%.9g friction=%.9g rotation=%.9g ads=%.9g turn=%.9g",
+                  stage, v[Mode], v[General], v[Friction], v[Rotation], v[Ads], v[Turn]);
+    Log(text);
+}
+
+void LogEffective()
+{
+    char text[320]{};
+    std::snprintf(text, sizeof(text),
+                  "effective path=%s friction=%.9g rotation=%.9g ads=%.9g turn=%.9g",
+                  installed ? "installed" : (attempted ? "unavailable" : "original"),
+                  g_strength.load(), g_rotationStrength.load(), g_adsStrength.load(), g_turnSuppression.load());
+    Log(text);
+}
+
 bool RestoreSettings()
 {
     if (!settingSetter)
@@ -237,7 +261,10 @@ bool RestoreSettings()
     if (result == ReadResult::Found)
     {
         if (!assist_settings::ParseJson(text, kCvars, saved))
+        {
+            Log("invalid settings JSON; keeping live values");
             return false;
+        }
     }
     else
     {
@@ -252,8 +279,16 @@ bool RestoreSettings()
             return false;
         preferences.migrate = true;
     }
-    for (size_t i = 0; i < saved.size(); ++i)
-        settingSetter(const_cast<void*>(variables[i]), ValidateSetting(i, saved[i]));
+    Settings live{};
+    for (size_t i = 0; i < Count; ++i)
+        live[i] = ConVarPercentage(variables[i]);
+    LogSettings("startup live", live);
+    LogSettings("startup disk", saved);
+    const auto merged = MergeStartup(live, saved);
+    preferences.saved = saved;
+    for (size_t i = 0; i < Count; ++i)
+        if (live[i] != merged[i])
+            settingSetter(const_cast<void*>(variables[i]), merged[i]);
     return true;
 }
 
@@ -594,10 +629,19 @@ bool InitializeSettings()
         return false;
     settingSetter = EnableNativeBounds(engine);
     preferences.path = PluginFilePath(L"AimAssistScale.settings.json");
-    if (RestoreSettings())
-        Log("saved controller settings restored");
+    const bool restored = RestoreSettings();
     RefreshSettings();
-    preferences.saved = frameSettings.values;
+    // Compare the first snapshot with the file, not with itself. A command
+    // entered before Init must be persisted even without another change.
+    if (!restored)
+    {
+        preferences.saved = frameSettings.values;
+        if (settingSetter && !preferences.path.empty() &&
+            GetFileAttributesW(preferences.path.c_str()) == INVALID_FILE_ATTRIBUTES &&
+            GetLastError() == ERROR_FILE_NOT_FOUND)
+            preferences.migrate = true;
+    }
+    LogSettings(restored ? "startup merged" : "startup current", frameSettings.values);
     settingsReady = true;
     Log(settingSetter ? "enforced native ConVar bounds for all settings"
                       : "native ConVar limits unavailable; calculation limits remain active");
@@ -648,20 +692,35 @@ public:
     }
     virtual void RunFrame()
     {
-        if (!started || (!settingsReady && !InitializeSettings()))
+        if (!started)
+            return;
+        const bool first = !settingsReady;
+        if (first && !InitializeSettings())
             return;
 
+        const auto previous = frameSettings.values;
         const bool changed = RefreshSettings();
-        if (!preferences.path.empty())
+        const bool edited = previous != frameSettings.values;
+        if (edited)
+            LogSettings("live changed", frameSettings.values);
+        if (!preferences.path.empty() && (preferences.migrate || preferences.saved != frameSettings.values))
+        {
             preferences.SaveIfChanged(kCvars, frameSettings.values, Log,
-                                      "could not save AimAssistScale.settings; will retry");
+                                      "could not save AimAssistScale.settings.json; will retry");
+            if (!preferences.migrate && preferences.saved == frameSettings.values)
+                LogSettings("JSON saved", preferences.saved);
+        }
 
         if (installed)
         {
             if (changed)
                 PublishEffects(frameSettings.effects);
+            if (edited)
+                LogEffective();
             return;
         }
+        if (first || edited)
+            LogEffective();
         // A late client notification can arrive with no further setting change.
         if (attempted || frameSettings.effects == Effects{1, 1, 1, 1})
             return;
@@ -672,6 +731,7 @@ public:
         installed = Install(client);
         if (installed)
             PublishEffects(frameSettings.effects);
+        LogEffective();
     }
 };
 

@@ -31,6 +31,8 @@ void function AimAssistScale_RegisterSettings()
 
 void function AimAssistScale_InitSettings()
 {
+    file.inputs.clear()
+    file.shown.clear()
     file.menu = GetMenu( "AimAssistScaleSettings" )
     foreach ( string field in [ "GeneralValue", "FrictionValue", "RotationValue", "AdsValue", "TurnValue" ] )
         file.inputs.append( Hud_GetChild( file.menu, field ) )
@@ -60,14 +62,24 @@ void function AimAssistScale_OpenSettings( array<string> args = [] )
 void function AimAssistScale_OpenNextFrame()
 {
     WaitFrame()
-    file.openPending = false
-    if ( file.menu == null || IsDialog( GetActiveMenu() ) )
+    var previous = GetActiveMenu()
+    if ( file.menu == null || (previous != null && IsDialog( previous )) )
     {
+        file.openPending = false
         printt( "[AimAssistScale] Close the active dialog and try aimassist_menu again." )
         return
     }
+    // Console teardown can still be clearing the previous menu's footer.
     ClientCommand( "hideconsole" )
-    if ( GetActiveMenu() == file.menu )
+    WaitFrame()
+    file.openPending = false
+    var active = GetActiveMenu()
+    if ( file.menu == null || active != previous || (active != null && IsDialog( active )) )
+    {
+        printt( "[AimAssistScale] Menu changed during console close. Retry aimassist_menu." )
+        return
+    }
+    if ( active == file.menu )
         AimAssistScale_Refresh()
     else
     {
@@ -245,7 +257,7 @@ void function AimAssistScale_Apply( var button )
             SetConVarFloat( name, values[i] )
     }
     AimAssistScale_Refresh()
-    AimAssistScale_Status( file.chinese ? "已应用，设置将自动保存。" : "Applied. Settings save automatically." )
+    AimAssistScale_Status( file.chinese ? "已提交，保存结果见插件日志。" : "Submitted. Check plugin log for save status." )
 }
 
 void function AimAssistScale_ResetSettings( array<string> args = [] )

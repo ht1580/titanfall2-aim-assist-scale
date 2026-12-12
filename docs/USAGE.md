@@ -4,7 +4,26 @@
 
 ## 安装
 
-关闭游戏。将 0.3.6 ZIP 中的插件和伴随 mod 安装到同一个 profile。升级时留一份生效版本，避免散装目录和整包目录同时加载。参考 [四种加载器的说明](LOADERS.md) 或使用 [Windows 安装器](INSTALLER.md)。
+关闭游戏。将 0.3.7 ZIP 中的插件和伴随 mod 安装到同一个 profile。升级时留一份生效版本，避免散装目录和整包目录同时加载。参考 [四种加载器的说明](LOADERS.md) 或使用 [Windows 安装器](INSTALLER.md)。
+
+## 启动、保存与核验
+
+0.3.7 在控制台命令返回后关闭控制台，再等一帧检查菜单。若这期间出现弹窗或切换界面，程序会取消本次跳转。等界面稳定后再执行一次 aimassist_menu。若日志仍显示 0.3.5，请检查实际启动的配置目录。不要只换 DLL。
+
+启动时逐项合并。已经生效的非默认控制台值优先，仍为默认值的字段沿用已有 JSON。引擎无法区分显式输入的默认值和未改动的默认值。要指定默认值（如模式 0 或总体 50），请在插件初始化完成后输入。更新不会自动把之前保存的 50 改成 100。
+
+在主菜单加载完成后逐行输入以下命令，后两行用于回读。正常退出重启后再次查询。
+
+~~~text
+aimassist_mode 0
+aimassist_strength_pct 100
+aimassist_mode
+aimassist_strength_pct
+~~~
+
+在 DLL 同目录检查 AimAssistScale.log。按时间和进程号找到本次启动的记录。startup live、startup disk 和 startup merged 分别表示启动时的游戏值、保存值和合并后的值。live changed 记录后续变动，JSON saved 表示成功写入。未改变时不会重复写盘。effective 行显示实际使用的四项倍率，1 表示原版强度。安装调整逻辑前可能先出现 original，需看同一进程的最后一行 effective。unavailable 代表安装未成功，原版效果仍生效。倍率不是 AA Meter 的跟随估计。
+
+At startup, each non-default live field wins over the saved value. For a value equal to its default, set it again after initialization. The last effective line for the current process shows the four applied multipliers. A value of 1 keeps stock strength. Look for JSON saved after a change. If the active menu changes during console dismissal, retry once the screen is stable.
 
 ## 设置
 
@@ -28,7 +47,7 @@
 
 ## 测量手柄辅瞄
 
-[AA Meter 下载与详细用法](https://github.com/ht1580/titanfall2-aim-assist-meter#readme) 提供独立记录脚本和离线分析程序。先把记录脚本装到实际使用的 profile。进入允许测试的多人地图后输入 `aam_start`，关闭控制台，松开右杆并横移。输入 `aam_stop`，等 Saved 后将本局 nslog 拖到 AA-Meter.exe。普通历史日志缺少测量数据。报告给出观测估计，原版记作 0.6 是约定换算。
+[AA Meter 下载与详细用法](https://github.com/ht1580/titanfall2-aim-assist-meter#readme) 提供独立记录脚本和离线分析程序。将记录器和独立日志插件放入当前配置目录，使用手柄正常完成一局，将新日志拖到 AA-Meter.exe。比较时请使用同样的装备、目标和瞄准状态。
 
 ## Troubleshooting
 
