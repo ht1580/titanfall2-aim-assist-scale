@@ -1,5 +1,7 @@
 #pragma once
 
+#include "settings_json.hpp"
+
 #include <cerrno>
 #include <cstdio>
 #include <io.h>
@@ -45,4 +47,32 @@ inline bool WriteFile(const std::wstring& path, std::string_view contents)
     DeleteFileW(temporary.c_str());
     return false;
 }
+
+// Keep disk state independent from the live values. An unchanged frame can
+// still need to migrate an old file or retry a failed write.
+template<std::size_t N>
+struct SettingsFile
+{
+    std::wstring path;
+    std::array<float, N> saved{};
+    bool migrate{};
+    ULONGLONG retryAfter{};
+
+    void SaveIfChanged(const std::array<const char*, N>& names, const std::array<float, N>& current,
+                       void (*log)(const char*), const char* failure)
+    {
+        if ((!migrate && current == saved) || GetTickCount64() < retryAfter)
+            return;
+        if (WriteFile(path, FormatJson(names, current)))
+        {
+            saved = current;
+            migrate = false;
+            retryAfter = 0;
+            return;
+        }
+        if (!retryAfter)
+            log(failure);
+        retryAfter = GetTickCount64() + 2000;
+    }
+};
 }

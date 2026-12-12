@@ -1,5 +1,7 @@
 """Exercise the v3 callbacks in a process with no game or Northstar modules loaded."""
 import ctypes as ct
+import json
+import time
 from pathlib import Path
 import shutil
 import subprocess
@@ -43,7 +45,8 @@ def simulate_case(fixture, binary, case):
         mock.DisableFactory()
 
     notify(obj, mock._handle, b"bin/x64_retail/VSTDLIB.DLL" if case == "slash-path" else b"vstdlib.dll")
-    notify(obj, mock._handle, b"client.dll")
+    if case != "late-client":
+        notify(obj, mock._handle, b"client.dll")
     frame(obj)
     assert mock.GetFactoryCalls() == 1, "module notification must work with this loader path"
     if case == "missing-interface":
@@ -61,17 +64,35 @@ def simulate_case(fixture, binary, case):
     assert mock.GetFactoryCalls() == 1 and mock.GetFindCalls() == 12
     assert "SHA-256 check failed" not in log.read_text(encoding="ascii"), "100% must not attempt installation"
 
+    preferences = binary.with_name("AimAssistScale.settings.json")
+    if case == "save-retry":
+        preferences.mkdir()  # a directory at the destination blocks atomic replacement
     mock.SetPercentage(50.0)
+    if case == "late-client":
+        for _ in range(3):
+            frame(obj)
+        assert "SHA-256 check failed" not in log.read_text(encoding="ascii")
+        notify(obj, mock._handle, b"client.dll")
     for _ in range(4):
         frame(obj)
     events = log.read_text(encoding="ascii")
     assert events.count("SHA-256 check failed; no detours installed") == 1
     assert "installed all five" not in events and unload(obj)
+    if case == "save-retry":
+        assert preferences.is_dir() and events.count("will retry") == 1
+        preferences.rmdir()
+        mock.SetPercentage(75.0)
+        frame(obj)
+        time.sleep(2.1)
+        frame(obj)
+        assert json.loads(preferences.read_text())["aimassist_strength_pct"] == 75.0
+    else:
+        assert json.loads(preferences.read_text())["aimassist_strength_pct"] == 50.0
 
 
 def check_simulations(binary):
     fixture = binary.with_name("MockVstdlib.dll")
-    for case in ("bare-name", "slash-path", "missing-interface"):
+    for case in ("bare-name", "slash-path", "missing-interface", "late-client", "save-retry"):
         with tempfile.TemporaryDirectory(prefix="aimassist-loaders-") as directory:
             copy = Path(directory) / binary.name
             shutil.copyfile(binary, copy)

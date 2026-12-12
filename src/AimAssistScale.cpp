@@ -5,9 +5,8 @@
 #include <intrin.h>
 #include <tlhelp32.h>
 
-#include "hooks.hpp"
+#include "controller_settings.hpp"
 #include "settings_file.hpp"
-#include "settings_json.hpp"
 
 #include <algorithm>
 #include <array>
@@ -26,14 +25,10 @@ namespace
 #ifdef AIMASSIST_PERSONAL
 constexpr char kVersion[] = "0.3.3+local.1";
 #else
-constexpr char kVersion[] = "0.3.3";
+constexpr char kVersion[] = "0.3.4";
 #endif
-enum Setting { Mode, General, Friction, Rotation, Ads, Turn, Count };
-using Settings = std::array<float, Count>;
+using namespace controller;
 using Variables = std::array<const void*, Count>;
-constexpr std::array<const char*, Count> kCvars{
-    "aimassist_mode", "aimassist_strength_pct", "aimassist_friction_pct",
-    "aimassist_rotation_pct", "aimassist_ads_pct", "aimassist_turn_suppression_pct"};
 constexpr std::array<unsigned char, 32> kClientSha256{
     0x00, 0x2b, 0x36, 0x48, 0x7f, 0xec, 0x7c, 0x98, 0x88, 0x29, 0x29, 0xfb, 0xcc, 0xdb, 0x50, 0x6d,
     0x01, 0x46, 0xbb, 0xf3, 0x27, 0x0c, 0xbb, 0x96, 0x4a, 0x4d, 0x21, 0xc5, 0xed, 0xf7, 0xee, 0xbc};
@@ -85,11 +80,9 @@ HMODULE cvarFactoryModule;
 void* cvarInterface;
 Variables variables{};
 ConVarSetFloat settingSetter;
-Settings lastSaved;
-std::wstring settingsPath;
-ULONGLONG nextSaveAttempt;
+FrameSettings frameSettings;
+assist_settings::SettingsFile<Count> preferences;
 bool settingsReady;
-bool migrateSettings;
 bool started, attempted, installed, pinned;
 unsigned retryFrames;
 
@@ -194,20 +187,6 @@ float ConVarPercentage(const void* var)
     return value;
 }
 
-float SettingMaximum(const size_t slot)
-{
-    if (slot == Mode)
-        return 1.0f;
-    return slot == Turn ? 100.0f : kMaxPercentage;
-}
-
-float ValidateSetting(const size_t slot, const float value)
-{
-    if (slot == Mode)
-        return value == 1.0f ? 1.0f : 0.0f;
-    return std::min(ClampPercentage(value), SettingMaximum(slot));
-}
-
 ConVarSetFloat EnableNativeBounds(HMODULE engine)
 {
     if (!VerifyModuleHash(engine, kEngineSha256))
@@ -237,17 +216,14 @@ ConVarSetFloat EnableNativeBounds(HMODULE engine)
     return reinterpret_cast<ConVarSetFloat>(setter);
 }
 
-Settings ReadSettings()
+bool RefreshSettings()
 {
-    Settings current{};
-    for (size_t i = 0; i < current.size(); ++i)
-    {
-        const auto raw = ConVarPercentage(variables[i]);
-        current[i] = ValidateSetting(i, raw);
-        if (settingSetter && raw != current[i])
-            settingSetter(const_cast<void*>(variables[i]), current[i]);
-    }
-    return current;
+    return frameSettings.Refresh(
+        [](size_t i) { return ConVarPercentage(variables[i]); },
+        [](size_t i, float value) {
+            if (settingSetter)
+                settingSetter(const_cast<void*>(variables[i]), value);
+        });
 }
 
 bool RestoreSettings()
@@ -257,7 +233,7 @@ bool RestoreSettings()
     Settings saved{};
     std::string text;
     using assist_settings::ReadResult;
-    const auto result = assist_settings::ReadFile(settingsPath, text);
+    const auto result = assist_settings::ReadFile(preferences.path, text);
     if (result == ReadResult::Found)
     {
         if (!assist_settings::ParseJson(text, kCvars, saved))
@@ -274,27 +250,11 @@ bool RestoreSettings()
                      &saved[Turn], &trailing, 1u) != Count ||
             std::any_of(saved.begin(), saved.end(), [](float value) { return !std::isfinite(value); }))
             return false;
-        migrateSettings = true;
+        preferences.migrate = true;
     }
     for (size_t i = 0; i < saved.size(); ++i)
         settingSetter(const_cast<void*>(variables[i]), ValidateSetting(i, saved[i]));
     return true;
-}
-
-void SaveChangedSettings(const Settings& current)
-{
-    if (settingsPath.empty() || (!migrateSettings && current == lastSaved) || GetTickCount64() < nextSaveAttempt)
-        return;
-    if (assist_settings::WriteFile(settingsPath, assist_settings::FormatJson(kCvars, current)))
-    {
-        lastSaved = current;
-        migrateSettings = false;
-        nextSaveAttempt = 0;
-        return;
-    }
-    if (!nextSaveAttempt)
-        Log("could not save AimAssistScale.settings; will retry");
-    nextSaveAttempt = GetTickCount64() + 2000;
 }
 
 unsigned char* AllocateRelayPage(std::uintptr_t base, const SYSTEM_INFO& system)
@@ -603,6 +563,63 @@ public:
     }
 };
 
+bool InitializeSettings()
+{
+    if (retryFrames)
+    {
+        --retryFrames;
+        return false;
+    }
+    const auto library = vstdlibModule.load();
+    if (!library)
+        return false;
+    if (library != cvarFactoryModule)
+    {
+        cvarFactoryModule = library;
+        cvarInterface = ResolveCvar(library);
+        if (!cvarInterface)
+            Log("VEngineCvar007 unavailable; scale stays at 100%");
+    }
+    if (!cvarInterface)
+        return false;
+    for (size_t i = 0; i < kCvars.size(); ++i)
+        variables[i] = FindVar(cvarInterface, kCvars[i]);
+    if (std::find(variables.begin(), variables.end(), nullptr) != variables.end())
+    {
+        retryFrames = 119;
+        return false;
+    }
+    const auto engine = GetModuleHandleW(L"engine.dll");
+    if (!engine)
+        return false;
+    settingSetter = EnableNativeBounds(engine);
+    preferences.path = PluginFilePath(L"AimAssistScale.settings.json");
+    if (RestoreSettings())
+        Log("saved controller settings restored");
+    RefreshSettings();
+    preferences.saved = frameSettings.values;
+    settingsReady = true;
+    Log(settingSetter ? "enforced native ConVar bounds for all settings"
+                      : "native ConVar limits unavailable; calculation limits remain active");
+    return true;
+}
+
+void PublishEffects(const Effects& effects)
+{
+    const auto [friction, rotation, ads, turn] = effects;
+    const bool enteringZero = friction == 0.0f && rotation == 0.0f && ads == 0.0f && turn == 0.0f &&
+        (g_strength.load(std::memory_order_relaxed) != 0.0f ||
+         g_rotationStrength.load(std::memory_order_relaxed) != 0.0f ||
+         g_adsStrength.load(std::memory_order_relaxed) != 0.0f ||
+         g_turnSuppression.load(std::memory_order_relaxed) != 0.0f);
+    g_strength.store(friction, std::memory_order_relaxed);
+    g_rotationStrength.store(rotation, std::memory_order_relaxed);
+    g_adsStrength.store(ads, std::memory_order_relaxed);
+    g_turnSuppression.store(turn, std::memory_order_relaxed);
+    if (enteringZero)
+        Log("applied 0% gun aim-assist strength");
+}
+
 class PluginCallbacks
 {
 public:
@@ -631,77 +648,30 @@ public:
     }
     virtual void RunFrame()
     {
-        if (!started)
+        if (!started || (!settingsReady && !InitializeSettings()))
             return;
-        if (!settingsReady)
-        {
-            if (retryFrames)
-            {
-                --retryFrames;
-                return;
-            }
-            const auto library = vstdlibModule.load();
-            if (!library)
-                return;
-            if (library != cvarFactoryModule)
-            {
-                cvarFactoryModule = library;
-                cvarInterface = ResolveCvar(library);
-                if (!cvarInterface)
-                    Log("VEngineCvar007 unavailable; scale stays at 100%");
-            }
-            if (!cvarInterface)
-                return;
-            for (size_t i = 0; i < kCvars.size(); ++i)
-                variables[i] = FindVar(cvarInterface, kCvars[i]);
-            if (std::find(variables.begin(), variables.end(), nullptr) != variables.end())
-            {
-                retryFrames = 119;
-                return;
-            }
-            const auto engine = GetModuleHandleW(L"engine.dll");
-            if (!engine)
-                return;
-            settingSetter = EnableNativeBounds(engine);
-            settingsPath = PluginFilePath(L"AimAssistScale.settings.json");
-            if (RestoreSettings())
-                Log("saved controller settings restored");
-            lastSaved = ReadSettings();
-            settingsReady = true;
-            Log(settingSetter ? "enforced native ConVar bounds for all settings"
-                              : "native ConVar limits unavailable; calculation limits remain active");
-        }
 
-        const auto settings = ReadSettings();
-        SaveChangedSettings(settings);
-        const bool detail = settings[Mode] == 1.0f;
-        // ReadSettings has already validated every percentage.
-        const auto fromValidated = [](float percent) { return percent / 100.0f; };
-        const float friction = fromValidated(settings[detail ? Friction : General]);
-        const float rotation = detail ? fromValidated(settings[Rotation]) : friction;
-        const float ads = detail ? fromValidated(settings[Ads]) : friction;
-        const float turn = std::min(1.0f, detail ? fromValidated(settings[Turn]) : friction);
+        const bool changed = RefreshSettings();
+        if (!preferences.path.empty())
+            preferences.SaveIfChanged(kCvars, frameSettings.values, Log,
+                                      "could not save AimAssistScale.settings; will retry");
 
-        const auto client = clientModule.load();
-        if (!attempted && client && (friction != 1.0f || rotation != 1.0f || ads != 1.0f || turn != 1.0f))
-        {
-            attempted = true;
-            installed = Install(client);
-        }
         if (installed)
         {
-            const bool enteringZero = friction == 0.0f && rotation == 0.0f && ads == 0.0f && turn == 0.0f &&
-                (g_strength.load(std::memory_order_relaxed) != 0.0f ||
-                 g_rotationStrength.load(std::memory_order_relaxed) != 0.0f ||
-                 g_adsStrength.load(std::memory_order_relaxed) != 0.0f ||
-                 g_turnSuppression.load(std::memory_order_relaxed) != 0.0f);
-            g_strength.store(friction, std::memory_order_relaxed);
-            g_rotationStrength.store(rotation, std::memory_order_relaxed);
-            g_adsStrength.store(ads, std::memory_order_relaxed);
-            g_turnSuppression.store(turn, std::memory_order_relaxed);
-            if (enteringZero)
-                Log("applied 0% gun aim-assist strength");
+            if (changed)
+                PublishEffects(frameSettings.effects);
+            return;
         }
+        // A late client notification can arrive with no further setting change.
+        if (attempted || frameSettings.effects == Effects{1, 1, 1, 1})
+            return;
+        const auto client = clientModule.load();
+        if (!client)
+            return;
+        attempted = true;
+        installed = Install(client);
+        if (installed)
+            PublishEffects(frameSettings.effects);
     }
 };
 

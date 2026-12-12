@@ -1,4 +1,5 @@
 #include "hooks.hpp"
+#include "controller_settings.hpp"
 
 #include <bit>
 #include <array>
@@ -47,8 +48,40 @@ void CheckConVarBounds()
     Check(ClampPercentage(std::numeric_limits<float>::quiet_NaN()) == 100, "NaN falls back to stock");
 }
 
+void CheckLiveSettings()
+{
+    using namespace controller;
+    FrameSettings frame;
+    Settings input{0, 100, 25, 0, 50, 100};
+    auto refresh = [&] {
+        return frame.Refresh([&](size_t i) { return input[i]; },
+                             [&](size_t i, float value) { input[i] = value; });
+    };
+    refresh();
+    Check(frame.effects == Effects{1, 1, 1, 1}, "fresh General 100 stays stock");
+    Check(!refresh(), "identical frame requests no further writes");
+    input[Rotation] = 75;
+    Check(!refresh() && frame.values[Rotation] == 75, "inactive Detail edits are saved without publishing");
+    input[Mode] = 1;
+    Check(refresh() && frame.effects == Effects{.25f, .75f, .5f, 1}, "frame immediately switches to Detail");
+    input[General] = 0;
+    Check(!refresh() && frame.values[General] == 0, "General edit in Detail only updates preferences");
+    input[Mode] = 0;
+    Check(refresh() && frame.effects == Effects{}, "zero becomes effective on the same frame");
+    input[General] = -5;
+    Check(!refresh() && input[General] == 0, "invalid raw value still corrected when effect does not change");
+    input[General] = 100;
+    Check(refresh() && frame.effects == Effects{1, 1, 1, 1}, "returning to 100 restores all effects");
+    input[General] = std::numeric_limits<float>::quiet_NaN();
+    Check(!refresh() && input[General] == 100, "NaN corrected to stock with cached stock output");
+    input = {1, 0, 250, 350, 175, 500};
+    Check(!refresh() && frame.effects == Effects{1, 1, 1, 1} && input == Settings{1, 0, 100, 100, 100, 100},
+          "every Detail field is corrected to 100 even with stock output");
+}
+
 int main()
 {
+    CheckLiveSettings();
     CheckConVarBounds();
     Check(StrengthFromPercentage(-20) == 0, "clamp low");
     Check(StrengthFromPercentage(120) == 1, "clamp high");

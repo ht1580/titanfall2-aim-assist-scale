@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4
+
+- Reuse validated controller settings and publish the four output values only on installation or a change in effective strength.
+- Keep inactive mode edits, legacy migration and save retries independent of live effect updates.
+- Cover mode changes, return to 100%, delayed client loading and failed writes in offline tests. The cap, defaults and effect calculations are unchanged.
+
 ## 0.3.3
 
 - Scale percentages after existing settings validation, omitting redundant validation each frame.
